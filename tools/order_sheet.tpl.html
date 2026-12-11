@@ -93,7 +93,7 @@ const inGame = r => !!(r.ingame || st(r.id).g);
 const nDone = r => r.items.filter(i => iDone(r, i)).length;
 const isDone = r => nDone(r) === nItems(r);
 function stats() {
-  let d = 0, tot = 0, g = 0; DATA.rows.filter(r => r.f !== 'scene' && r.f !== 'fx').forEach(r => { d += nDone(r); tot += nItems(r); if (inGame(r)) g++; });
+  let d = 0, tot = 0, g = 0; DATA.rows.filter(r => r.f !== 'scene' && r.f !== 'fx' && r.f !== 'troop').forEach(r => { d += nDone(r); tot += nItems(r); if (inGame(r)) g++; });
   $('p1').textContent = d; $('p2').textContent = g; $('tot').textContent = tot;
   $('bar').style.width = (100 * d / tot) + '%';
   document.querySelectorAll('.tab').forEach(t => {
