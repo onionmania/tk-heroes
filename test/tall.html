@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap" rel="stylesheet"></head><body style="margin:0;background:#1a1423">
+<canvas id="c" width="1280" height="720"></canvas>
+<script src="../src/data.js"></script><script src="../src/sprites.js"></script><script src="tall.js"></script>
+<script>
+const g=document.getElementById('c').getContext('2d');g.imageSmoothingEnabled=false;
+function comp(d){const c=mk(d.body.width,d.body.height),x=c.getContext('2d');x.drawImage(d.body,0,0);x.drawImage(d.weap,0,0);return c;}
+const ids=['guanyu','caocao','zhugeliang'];
+g.drawImage(paintBattle('plain','#2f9e52','#2f5fc4','N'),0,0,1280,720);
+g.fillStyle='rgba(26,20,35,.35)';g.fillRect(0,0,1280,720);
+function label(t,x,y){g.font='34px "Do Hyeon",sans-serif';g.lineWidth=7;g.strokeStyle='#1a1423';g.strokeText(t,x,y);g.fillStyle='#ffd34a';g.fillText(t,x,y);}
+label('지금 (2등신)',40,60); label('5등신 시안',680,60);
+ids.forEach((id,i)=>{const o=genSprite(GENERALS[id]).cv;g.drawImage(o,20+i*200,120,o.width*2,o.height*2);});
+ids.forEach((id,i)=>{const G=GENERALS[id];const n=comp(drawTall(G.look,G.type==='C'));g.drawImage(n,640+i*215,40,n.width*2,n.height*2);});
+g.font='26px "Do Hyeon",sans-serif';g.fillStyle='#fff';
+['관우','조조','제갈량'].forEach((n,i)=>{g.fillText(n,110+i*200,380);g.fillText(n,740+i*215,350);});
+label('전투 화면 크기로 보면',40,440);
+ids.forEach((id,i)=>{const o=genSprite(GENERALS[id]).cv;g.drawImage(o,40+i*140,700-o.height*1.5,o.width*1.5,o.height*1.5);});
+ids.forEach((id,i)=>{const G=GENERALS[id];const n=comp(drawTall(G.look,G.type==='C'));g.drawImage(n,660+i*150,700-n.height*1.25,n.width*1.25,n.height*1.25);});
+</script></body></html>

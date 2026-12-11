@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스프라이트 주문서</title>
+<style>
+:root{--bg:#f6f3ec;--card:#fff;--ink:#2a2622;--sub:#6b645b;--line:#e0d9cc;--acc:#2f7a4d;--acc2:#e8f2ea;--warn:#b8641a}
+@media (prefers-color-scheme:dark){:root{--bg:#1f1d1a;--card:#2a2723;--ink:#f1ece3;--sub:#a79f93;--line:#3d3933;--acc:#6fc48e;--acc2:#2b3a31;--warn:#e0a060}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:18px 14px 80px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--sub);font-size:14px;margin:0 0 14px}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.prog{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.prog b{color:var(--ink)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+.box h2{font-size:15px;margin:0 0 6px}
+.box ol{margin:0;padding-left:20px}
+.box li{margin:3px 0}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:4px 0 8px}
+.tabs .tab{white-space:nowrap;padding-left:4px;padding-right:4px;text-align:center;justify-content:center}
+@media (max-width:560px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tab{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.tab small{opacity:.8}
+.tab.full{background:#2f9e52;border-color:#1f7a3c;color:#fff;font-weight:700}
+.tab.full[aria-selected=true]{background:#1f7a3c;border-color:#12582a;box-shadow:0 0 0 2px #fff,0 0 0 4px #1f7a3c}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.card.done{border-color:var(--acc);background:var(--acc2)}
+.top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.nm{font-size:19px;font-weight:700}
+.en{color:var(--sub);font-size:13px}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 8px;color:var(--sub)}
+.desc{margin:2px 0 8px;color:var(--sub);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button.b{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 11px;cursor:pointer}
+button.b.on{border-color:var(--acc);color:var(--acc);font-weight:700}
+.chk{display:flex;gap:12px;margin-left:auto;flex-wrap:wrap}
+.chk label{display:flex;gap:5px;align-items:center;font-size:14px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.pbox{margin-top:8px}
+textarea{width:100%;min-height:150px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.fn{font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.item{border-top:1px solid var(--line);padding:8px 0 2px;margin-top:6px}
+.il{min-width:84px}
+.ck{display:flex;gap:5px;align-items:center;font-size:14px;cursor:pointer;margin-left:auto}
+.ck input{width:20px;height:20px;accent-color:var(--acc)}
+.msg{font-size:13px;color:var(--acc);min-height:18px}
+.note{font-size:13px;color:var(--warn)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>스프라이트 주문서</h1>
+<p class="sub">장수·효과마다 정사각형 그림표 한 장(9장면)을 만들어요. 붙여넣을 문장과 진행 상황을 적는 표예요.</p>
+
+<div class="box">
+  <div class="bar"><i id="bar"></i></div>
+  <div class="prog"><span>그림표 완료 <b id="p1">0</b> / <span id="tot"></span>장</span><span>게임에 넣음 <b id="p2">0</b></span></div>
+</div>
+
+<div class="box">
+  <h2>하는 방법</h2>
+  <ol>
+    <li>Gemini에서 <b>새 대화창</b>을 열고, 장수 칸에 적힌 <b>기준 그림</b>을 첨부해요. 말 탄 그림표는 <b>걷는 그림을 먼저 완성한 뒤</b>, 그 걷는 그림표를 첨부해요.</li>
+    <li><b>「문장 복사」</b>를 눌러 붙여넣어요.</li>
+    <li>확인: <b>3칸 × 3줄, 정확히 9개</b>, 서로 안 겹침(살짝 닿는 정도는 괜찮아요), 모두 오른쪽 보기, 불·휘두른 선 없음.</li>
+    <li>파일 이름을 바꿔요(<b>이름 복사</b> 버튼). 몇 장씩 모아 대화창에 올려 주세요. 한 칸만 아쉬우면 버리지 말고 함께 올려 주세요.</li>
+  </ol>
+  <p class="en" style="margin:8px 0 0">첫째 줄: 걷기 A · B · C<br>둘째 줄: 서기 · 공격 준비 · 공격 순간<br>셋째 줄: 방어 · 맞음 · 승리</p>
+  <p class="note">※ <b>효과</b> 탭: 장수 대신 불·화살·번개 같은 효과예요. 9장면이 시작부터 끝까지 이어지는 움직임이고, 배경이 분홍색이나 초록색이에요(칸에 적혀 있어요).</p>
+  <p class="note">※ 예전 원본 그림은 드라이브에 그대로 보관해 주세요. 새 파일은 이름이 같으니 폴더를 따로 두면 좋아요.</p>
+</div>
+
+<div class="tabs" id="tabs" role="tablist"></div>
+<div id="list"></div>
+</div>
+
+<script>
+/*__DATA__*/
+let S = {};
+try { S = JSON.parse(localStorage.getItem('sgj-order-v4') || '{}'); } catch (e) {}
+function save() { try { localStorage.setItem('sgj-order-v4', JSON.stringify(S)); } catch (e) {} }
+const st = id => S[id] || (S[id] = {});
+let cur = DATA.facs[0].id;
+const $ = id => document.getElementById(id);
+const nItems = r => r.items.length;
+const iDone = (r, i) => !!(i.done || st(r.id)[i.k]);
+const inGame = r => !!(r.ingame || st(r.id).g);
+const nDone = r => r.items.filter(i => iDone(r, i)).length;
+const isDone = r => nDone(r) === nItems(r);
+function stats() {
+  let d = 0, tot = 0, g = 0; DATA.rows.filter(r => r.f !== 'scene' && r.f !== 'fx').forEach(r => { d += nDone(r); tot += nItems(r); if (inGame(r)) g++; });
+  $('p1').textContent = d; $('p2').textContent = g; $('tot').textContent = tot;
+  $('bar').style.width = (100 * d / tot) + '%';
+  document.querySelectorAll('.tab').forEach(t => {
+    const f = t.dataset.f, rs = DATA.rows.filter(r => r.f === f);
+    const dn = rs.filter(isDone).length, full = rs.length > 0 && dn === rs.length;
+    t.querySelector('small').textContent = dn + '/' + rs.length;
+    t.classList.toggle('full', full);
+    t.firstChild.textContent = (full ? '✓ ' : '') + t.dataset.n + ' ';
+  });
+}
+function tabs() {
+  $('tabs').innerHTML = '';
+  DATA.facs.forEach(f => {
+    const b = document.createElement('button'); b.className = 'tab'; b.dataset.f = f.id; b.dataset.n = f.name; b.type = 'button';
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', f.id === cur);
+    b.innerHTML = f.name + ' <small></small>';
+    b.onclick = () => { cur = f.id; tabs(); render(); stats(); };
+    $('tabs').appendChild(b);
+  });
+}
+function showText(box, text, okmsg, big) {
+  box.innerHTML = '<div class="msg"></div><textarea readonly></textarea><div class="row" style="margin-top:6px"><button type="button" class="b">복사하기</button></div>';
+  const ta = box.querySelector('textarea'), msg = box.querySelector('.msg'); ta.value = text;
+  if (!big) ta.style.minHeight = '44px';
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); msg.textContent = okmsg; }
+    catch (e) { ta.focus(); ta.select(); msg.textContent = '자동 복사가 안 돼요. 글상자를 길게 눌러 전체 선택 후 복사해 주세요.'; }
+  };
+  box.querySelector('button').onclick = copy; copy();
+}
+function render() {
+  const list = $('list'); list.innerHTML = '';
+  DATA.rows.filter(r => r.f === cur).forEach(r => {
+    const s = st(r.id), c = document.createElement('div'); c.className = 'card' + (isDone(r) && inGame(r) ? ' done' : '');
+    let h = `<div class="top"><span class="nm">${r.name}</span><span class="chip">${r.type}</span>${r.horse ? '<span class="chip">말 탈 수 있음</span>' : ''}<span class="en">${r.en}</span></div>
+      <div class="desc">${r.desc}</div>${r.note ? `<div class="note">${r.note}</div>` : ''}`;
+    r.items.forEach((it, n) => {
+      h += `<div class="item"><div class="row"><b class="il">${it.label}</b>
+        <button type="button" class="b" data-p="${n}">문장 복사</button>
+        <button type="button" class="b fn" data-f="${n}">${it.file} 복사</button>
+        <label class="ck"><input type="checkbox" data-c="${it.k}" ${iDone(r, it) ? 'checked' : ''} ${it.done ? 'disabled' : ''}>완료</label></div></div>`;
+    });
+    h += `<div class="row" style="margin-top:6px"><label class="ck"><input type="checkbox" data-c="g" ${inGame(r) ? 'checked' : ''} ${r.ingame ? 'disabled' : ''}>게임에 넣음</label></div><div class="pbox"></div>`;
+    c.innerHTML = h;
+    const box = c.querySelector('.pbox');
+    c.querySelectorAll('button[data-p]').forEach(b => b.onclick = () => showText(box, r.items[+b.dataset.p].prompt, r.items[+b.dataset.p].label + ' 문장을 복사했어요. Gemini에 붙여넣으세요.', true));
+    c.querySelectorAll('button[data-f]').forEach(b => b.onclick = async () => {
+      const name = r.items[+b.dataset.f].file, old = name + ' 복사';
+      try { await navigator.clipboard.writeText(name); b.textContent = '복사됨 ✓'; setTimeout(() => { b.textContent = old; }, 1500); }
+      catch (e) { showText(box, name, '자동 복사가 안 돼요. 아래 이름을 길게 눌러 복사해 주세요.', false); }
+    });
+    c.querySelectorAll('input[data-c]').forEach(i => i.onchange = () => { st(r.id)[i.dataset.c] = i.checked ? 1 : 0; save(); c.classList.toggle('done', isDone(r) && inGame(r)); stats(); });
+    list.appendChild(c);
+  });
+}
+tabs(); render(); stats();
+</script>
+</body>
+</html>

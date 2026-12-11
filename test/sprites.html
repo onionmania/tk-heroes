@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><body style="background:#5a7a50;margin:0">
+<canvas id="c" width="1600" height="1100"></canvas>
+<script src="../src/data.js"></script><script src="../src/sprites.js"></script>
+<script>
+const g=document.getElementById('c').getContext('2d');g.imageSmoothingEnabled=false;
+let i=0;for(const id in GENERALS){const s=genSprite(GENERALS[id]).cv;const x=(i%16)*100-10,y=(i/16|0)*190;g.drawImage(s,x,y,s.width*1.2,s.height*1.2);i++;}
+let x=10;['S','A','C','M'].forEach(t=>{const s=solSprite(t,'#c9382e');g.drawImage(s,x,960,s.width*1.6,s.height*1.6);x+=110;});
+</script></body></html>

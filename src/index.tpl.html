@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>삼국지 꼬마 영웅전</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Jua&display=swap" rel="stylesheet">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1280" height="720"></canvas>
+  <div id="ui">
+
+    <section id="s-title" class="scene">
+      <div class="logo">
+        <h1 class="stroke">삼국지 <span>꼬마 영웅전</span></h1>
+        <p class="sub stroke">모으고 · 배치하고 · 싸워서 천하통일!</p>
+      </div>
+      <div class="menu">
+        <button class="btn" id="btn-continue" type="button">이어서 하기</button>
+        <button class="btn green" id="btn-new" type="button">새로 시작</button>
+      </div>
+      <p class="foot"><span>장수 능력치는 「삼국지 14」를 참고했어요</span></p>
+      <button class="btn small gray" id="btn-full" type="button">큰 화면으로</button>
+    </section>
+
+    <section id="s-pick" class="scene">
+      <h2 class="stroke">어느 나라로 시작할까요?</h2>
+      <div class="cards" id="pickcards"></div>
+      <p id="diff-note" class="stroke"></p>
+      <div class="bottom">
+        <div class="diff stroke">
+          <span>난이도</span>
+          <button class="btn small tog sel" id="diff-easy" type="button">쉬움</button>
+          <button class="btn small tog" id="diff-normal" type="button">보통</button>
+          <button class="btn small tog" id="diff-hard" type="button">어려움</button>
+        </div>
+        <button class="btn green pulse" id="btn-start" type="button">이 나라로 시작!</button>
+        <button class="btn small gray" id="btn-pickback" type="button">뒤로</button>
+      </div>
+    </section>
+
+    <section id="s-map" class="scene">
+      <div id="hud">
+        <div class="chip nation" id="hud-nation"></div>
+        <div class="chip"><img id="ic-coin" alt="금"><b id="hud-gold">0</b></div>
+        <div class="chip"><img id="ic-helmet" alt="병사"><b id="hud-sol">0</b>명</div>
+        <div class="chip">성 <b id="hud-city">0</b>/15</div>
+        <div class="chip" id="hud-date"></div>
+        <div class="sp"></div>
+        <button class="btn small" id="btn-ending" type="button">천하통일 다시 보기</button>
+        <button class="btn small gray" id="btn-sound" type="button">소리 켬</button>
+        <button class="btn small gray" id="btn-help" type="button">도움말</button>
+        <button class="btn small gray" id="btn-home" type="button">처음으로</button>
+      </div>
+      <p id="maphint" class="stroke"></p>
+      <div id="citypanel" class="win"></div>
+      <div id="mapbar">
+        <button class="btn" id="btn-recruit" type="button">병사 모집<small id="recruit-sub"></small></button>
+        <button class="btn" id="btn-scout" type="button">인재 찾기<small id="scout-sub"></small></button>
+        <button class="btn" id="btn-forge" type="button">무기 강화<small id="forge-sub"></small></button>
+        <button class="btn blue" id="btn-dex" type="button">장수 도감<small id="dex-sub"></small></button>
+        <button class="btn green" id="btn-next" type="button">다음 달 ▶<small id="next-sub"></small></button>
+      </div>
+    </section>
+
+    <section id="s-deploy" class="scene">
+      <div id="deploy" class="win">
+        <h2 id="dep-title"></h2>
+        <div class="lineup">
+          <div class="side-wrap"><h4>우리 군 (눌러서 빼기)</h4><div class="side" id="dep-mine"></div></div>
+          <div class="vs stroke">VS</div>
+          <div class="side-wrap"><h4 id="dep-foe-title">적군</h4><div class="side" id="dep-foe"></div></div>
+        </div>
+        <div class="legend" id="dep-legend"></div>
+        <div id="roster"></div>
+        <div class="foot">
+          <p class="msg" id="dep-msg"></p>
+          <button class="btn small gray" id="btn-depback" type="button">돌아가기</button>
+          <button class="btn small blue" id="btn-auto-pick" type="button">추천 배치</button>
+          <button class="btn red" id="btn-go" type="button">출전!</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="s-battle" class="scene">
+      <div id="btop">
+        <div class="chip" id="bturn"></div>
+        <div class="chip" id="btitle"></div>
+      </div>
+      <div id="bbar" class="win">
+        <p id="bmsg"></p>
+        <button class="btn red" id="bskill" type="button">필살기!</button>
+        <button class="btn small blue" id="brest" type="button">쉬기(방어)</button>
+        <button class="btn small green" id="bend" type="button">차례 끝</button>
+        <button class="btn small gray" id="bauto" type="button">자동 끔</button>
+        <button class="btn small gray" id="bfast" type="button">보통 빠르기</button>
+      </div>
+    </section>
+
+    <section id="s-ending" class="scene">
+      <div class="endbtns">
+        <button class="btn small" id="btn-end-map" type="button">지도 보기</button>
+        <button class="btn small gray" id="btn-end-title" type="button">처음 화면</button>
+      </div>
+      <p class="endtip stroke">화면을 누르면 불꽃이 터져요!</p>
+    </section>
+
+    <section id="s-dex" class="scene">
+      <div id="dex" class="win">
+        <div id="dexlist"></div>
+        <div id="dexside">
+          <div id="dexdetail" class="paper"></div>
+          <div class="row"><span id="dexcount"></span><button class="btn" id="btn-dexclose" type="button">닫기</button></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="toast" class="win"></div>
+    <div id="modal"></div>
+  </div>
+</div>
+<div id="rotate">화면을 가로로 돌리면 더 크게 보여요</div>
+<script>
+'use strict';
+/*__JS__*/
+</script>
+</body>
+</html>

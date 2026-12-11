@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>장수 움직임 확인</title>
+<style>
+:root{--bg:#f6f3ec;--card:#fff;--ink:#2a2622;--sub:#6b645b;--line:#e0d9cc;--acc:#2f7a4d}
+@media (prefers-color-scheme:dark){:root{--bg:#1f1d1a;--card:#2a2723;--ink:#f1ece3;--sub:#a79f93;--line:#3d3933;--acc:#4ea872}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:14px 12px 60px}
+h1{font-size:20px;margin:0}h2{font-size:16px;margin:18px 0 6px}
+.sub{color:var(--sub);font-size:13px;margin:2px 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+canvas{display:block;image-rendering:pixelated;max-width:100%}
+#main{width:100%;border-radius:12px;border:1px solid var(--line)}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:8px;text-align:center;font-size:12px;color:var(--sub);padding:2px}
+.cell canvas{width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.g{background:#7dba52;border:2px solid transparent;border-radius:10px;padding:0;overflow:hidden;color:#fff}
+.g canvas{width:100%}
+.g b{display:block;background:rgba(23,18,32,.8);font-size:13px;padding:2px}
+.g[aria-pressed=true]{border-color:#f2c14e;background:#7dba52}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>장수 움직임 확인</h1>
+<p class="sub">게임에 들어간 장수 <b id="count"></b>명. 아래 목록에서 장수를 누르면 크게 보여요. 움직임 속도는 게임과 비슷하게 맞췄어요.</p>
+<canvas id="main" width="840" height="360"></canvas>
+<div class="row" id="acts"></div>
+<div class="row" id="opts"></div>
+<h2>크기 비교 (게임에서 보이는 크기)</h2>
+<div style="overflow-x:auto"><canvas id="line" style="max-width:none;background:#7dba52;border-radius:10px"></canvas></div>
+<h2>장수 목록</h2>
+<div class="grid" id="grid"></div>
+<h2 id="stripname"></h2>
+<div id="strips"></div>
+</div>
+<script>
+/*__DATA__*/
+const LABELS={6:['서기','걷기','공격 준비','공격 순간','맞음','승리'],9:['서기','걷기 A','걷기 B','걷기 C','공격 준비','공격 순간','방어','맞음','승리']};
+const ACTS=[['auto','차례로 보기'],['idle','서기'],['walk','걷기'],['attack','공격'],['guard','방어'],['hurt','맞음'],['cheer','승리']];
+const O={act:'auto',horse:false,flip:false,slow:false};
+let cur=0,T=0,last=null;
+const load=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u;});
+const ease=k=>1-(1-k)*(1-k);
+/* 게임(battle.js)의 동작 시간을 그대로 흉내: 장면 번호 k, 이동 x·y, 흔들림, 번쩍 */
+function pose(gen,act,t){
+  let k=0,x=0,y=0,flash=false,arrow=null,name=act;
+  if(act==='auto'){const seq=[['idle',900],['walk',1600],['attack',1500],['guard',900],['hurt',900],['cheer',1200]];let m=t%7000;for(const [a,d] of seq){if(m<d)return pose(gen,a,m);m-=d;}}
+  if(act==='walk'){k=(t/120|0)%4;y=-Math.abs(Math.sin(t/150*Math.PI))*8;}
+  else if(act==='attack'){
+    const m=t%1500;
+    if(gen.type==='A'||gen.type==='M'){
+      const d=gen.type==='A'?180:200;
+      if(m<d){k=2;if(gen.type==='A')x=-8*m/d;else y=-10*Math.sin(m/d*Math.PI);}
+      else if(m<d+560){k=3;arrow=(m-d)/320;if(arrow>1)arrow=null;}
+    }else if(gen.thrust){
+      if(m<320){k=2;x=-18*ease(Math.min(1,m/240));}
+      else if(m<590){k=3;x=-18+106*ease(Math.min(1,(m-320)/90));}
+      else if(m<810){x=88*(1-(m-590)/220);}
+    }else{
+      let wa=0;
+      if(m<150){const q=m/150;wa=-.9*q;x=40*ease(q);y=-14*Math.sin(q*Math.PI);}
+      else if(m<250){wa=-.9-.7*(m-150)/100;x=40;}
+      else if(m<330){const q=(m-250)/80;wa=-1.6+3.7*ease(q);x=40+40*q;}
+      else if(m<510){wa=2.1;x=80;}
+      else if(m<730){const q=(m-510)/220;wa=2.1*(1-q);x=80*(1-q);}
+      k=wa>.6?3:wa<-.4?2:0;
+    }
+  }else if(act==='hurt'){const m=t%900;if(m<420)k=4;flash=m<130;if(m<260)x=Math.round(Math.sin(t/18)*4);}
+  else if(act==='cheer'){k=5;y=-Math.abs(Math.sin((t%900)/900*Math.PI*3))*22;}
+  else if(act==='guard')name='guard';
+  else y=Math.round(Math.sin(t/400));
+  /* k: 0 서기 · 1 걷기 · 2 준비 · 3 공격 · 4 맞음 · 5 승리 → 9장면이면 새 번호로 */
+  if((gen.cur||6)===9){
+    if(act==='walk')k=[1,2,3,2][k];else if(act==='guard')k=6;else k=[0,1,4,5,7,8][k];
+  }else if(act==='walk')k%=2;
+  return {k,x,y,flash,arrow};
+}
+function draw(cv,gen,act,t,s,horse,flip,move){
+  const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,cv.width,cv.height);
+  const h=horse&&gen.hr;gen.cur=(h?gen.hr:gen.fr).length;const p=pose(gen,act,t),set=h?gen.hr:gen.fr,f=set[p.k]||set[0],sc=s*(h?gen.hsc:.85*gen.sc),dir=flip?-1:1;
+  const gx=cv.width/2,gy=cv.height-12*s;
+  c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(gx+(move?p.x*s*dir:0),gy,45*s,9*s,0,0,7);c.fill();
+  c.save();c.translate(Math.round(gx+(move?p.x*s*dir:0)),Math.round(gy+p.y*s));c.scale(dir,1);
+  if(p.flash)c.filter='brightness(0) invert(1)';
+  c.drawImage(f,Math.round(-f.width*sc/2),Math.round(-f.height*sc),f.width*sc,f.height*sc);c.restore();
+  if(move&&p.arrow!=null){const ax=gx+dir*(40+p.arrow*300)*s/1.5,ay=gy-70*s-Math.sin(p.arrow*Math.PI)*30*s;
+    if(gen.type==='A'){c.fillStyle='#4a3420';c.fillRect(ax-16*s,ay,32*s,3*s);c.fillStyle='#fff';c.fillRect(ax+(dir>0?14:-20)*s,ay-2*s,6*s,7*s);}
+    else{c.fillStyle='#ff8a2b';c.beginPath();c.arc(ax,ay,9*s,0,7);c.fill();}}
+}
+const $=id=>document.getElementById(id);
+function btn(p,text,on,fn,off){const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-pressed',!!on);b.disabled=!!off;b.onclick=fn;p.appendChild(b);return b;}
+function ui(){
+  const g=DATA[cur];
+  if(!g.hr)O.horse=false;
+  $('acts').innerHTML='';ACTS.forEach(([id,n])=>btn($('acts'),n,O.act===id,()=>{O.act=id;T=0;ui();}));
+  $('opts').innerHTML='';
+  btn($('opts'),g.hr?'말 타기':'말 그림 없음',O.horse,()=>{O.horse=!O.horse;ui();},!g.hr);
+  btn($('opts'),'왼쪽 보기(적군)',O.flip,()=>{O.flip=!O.flip;ui();});
+  btn($('opts'),'느리게',O.slow,()=>{O.slow=!O.slow;ui();});
+  [...$('grid').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));
+  $('stripname').textContent=g.name+' · '+g.typeName+' · 그림 '+g.fr.length+'장면';
+  const box=$('strips');box.innerHTML='';
+  [['걷는 그림',g.fr],['말 탄 그림',g.hr]].forEach(([title,set])=>{if(!set)return;
+    const p=document.createElement('p');p.className='sub';p.textContent=title;box.appendChild(p);
+    const d=document.createElement('div');d.className='strip';box.appendChild(d);
+    set.forEach((f,i)=>{const e=document.createElement('div');e.className='cell';const c=document.createElement('canvas');c.width=f.width;c.height=f.height;c.getContext('2d').drawImage(f,0,0);e.append(c,(i+1)+'. '+LABELS[set.length][i]);d.appendChild(e);});});
+}
+Promise.all(DATA.map(async g=>{g.fr=await Promise.all(g.fr.map(load));if(g.hr)g.hr=await Promise.all(g.hr.map(load));})).then(()=>{
+  $('count').textContent=DATA.length;
+  DATA.forEach((g,i)=>{const b=btn($('grid'),'',false,()=>{cur=i;T=0;ui();scrollTo({top:0,behavior:'smooth'});});b.className='g';
+    const c=document.createElement('canvas');c.width=200;c.height=190;const n=document.createElement('b');n.textContent=g.name+(g.hr?' 🐎':'');b.append(c,n);g.cv=c;});
+  ui();
+  const L=$('line'),lc=L.getContext('2d');L.width=DATA.length*104+40;L.height=200;lc.imageSmoothingEnabled=false;
+  DATA.forEach((g,i)=>{const f=g.fr[0],s=.85*g.sc,x=72+i*104;lc.drawImage(f,x-f.width*s/2,170-f.height*s,f.width*s,f.height*s);
+    lc.fillStyle='#17121f';lc.font='bold 14px sans-serif';lc.textAlign='center';lc.fillText(g.name,x,190);});
+  requestAnimationFrame(function loop(now){
+    if(last!=null)T+=(now-last)*(O.slow?.3:1);last=now;
+    draw($('main'),DATA[cur],O.act,T,1.5,O.horse,O.flip,true);
+    DATA.forEach(g=>draw(g.cv,g,O.act,T,.85,O.horse,O.flip,false));
+    const m=$('main'),c=m.getContext('2d');c.globalCompositeOperation='destination-over';c.fillStyle='#c9a86a';c.fillRect(0,m.height-70,m.width,70);c.fillStyle='#7dba52';c.fillRect(0,0,m.width,m.height);c.globalCompositeOperation='source-over';
+    requestAnimationFrame(loop);
+  });
+});
+</script>
+</body>
+</html>
