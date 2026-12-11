@@ -628,18 +628,19 @@ function drawUnit(u) {
 }
 function drawBadge(u) {
   if (u.gone) return;
-  const P = u.side === 'P', x = Math.round(u.x + u.dx), y = Math.round(u.y + 30);
-  const w = 62, acted = P && u.acted && B.waitTurn;
-  g.globalAlpha = u.alpha;
-  g.fillStyle = INK; g.fillRect(x - w / 2 - 3, y - 3, w + 6, 30);
-  g.fillStyle = acted ? '#5a5f6e' : P ? '#26306e' : '#6e2630'; g.fillRect(x - w / 2, y, w, 24);
-  g.drawImage(iconCv(u.type), x - w / 2 + 2, y + 3, 18, 18);
-  txt(String(u.troops), x + 9, y + 12, 19, '#ffd866', 'center', INK, 4);
-  g.fillStyle = INK; g.fillRect(x - w / 2, y + 22, w, 4);
-  g.fillStyle = u.gauge >= 100 ? ((T / 150 | 0) % 2 ? '#fff' : '#ff8f3a') : '#ff8f3a'; g.fillRect(x - w / 2, y + 22, Math.round(w * u.gauge / 100), 4);
-  if (u.rest) g.drawImage(iconCv('S'), x + w / 2 - 4, y - 18, 22, 22);
+  const P = u.side === 'P', x = Math.round(u.x + u.dx), y = Math.round(u.y + 12);
+  const w = 98, h = 20, acted = P && u.acted && B.waitTurn;
+  g.globalAlpha = u.alpha * (acted ? 0.85 : 0.94);
+  g.fillStyle = INK; g.fillRect(x - w / 2 - 2, y - 2, w + 4, h + 7);
+  g.fillStyle = acted ? '#5a5f6e' : P ? '#26306e' : '#6e2630'; g.fillRect(x - w / 2, y, w, h);
+  g.drawImage(iconCv(u.type), x - w / 2 + 1, y + 1, 18, 18);
+  txt(u.gen.name, x - w / 2 + 20, y + h / 2, 14, '#ffffff', 'left', INK, 3);
+  txt(String(u.troops), x + w / 2 - 3, y + h / 2, 16, '#ffd866', 'right', INK, 4);
+  g.fillStyle = INK; g.fillRect(x - w / 2, y + h, w, 5);
+  g.fillStyle = u.gauge >= 100 ? ((T / 150 | 0) % 2 ? '#fff' : '#ff8f3a') : '#ff8f3a'; g.fillRect(x - w / 2, y + h, Math.round(w * u.gauge / 100), 4);
+  if (u.rest) g.drawImage(iconCv('S'), x + w / 2 - 4, y - 22, 22, 22);
   if (u.buff > 0) txt('▲', x - w / 2 - 8, y + 10, 20, '#ff6a5a', 'center', INK, 4);
-  if (acted) txt('✓', x + w / 2 + 6, y + 12, 22, '#ffffff', 'center', INK, 5);
+  if (acted) txt('✓', x + w / 2 + 8, y + 10, 22, '#ffffff', 'center', INK, 5);
   g.globalAlpha = 1;
 }
 function pickProp(kind, cl) { const L = PROPS && PROPS[kind]; return L && L.length ? L[(cl.c * 7 + cl.r * 13 + (B.seedV || 0)) % L.length] : null; }
