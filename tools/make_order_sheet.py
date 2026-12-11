@@ -17,7 +17,7 @@ HAT = dict(lord="an ornate lord's crown with hanging beads", turban="a cloth tur
  helm="a metal helmet", helmHorn="a horned metal helmet", hat="a tall official's cap", scholar="a soft scholar's cap with trailing ribbons",
  hood="a hooded cap", lady="an elegant hairstyle with hair ornaments", pheasant="a helmet with two very long pheasant tail feathers",
  fur="a fur hat", cloth="a cloth head wrap", bandana="a bandana", tribal="a tribal feather headdress")
-HATOVR = dict(yuanshao='a tall golden-yellow metal helmet with a large flowing red plume on top (a proud warlord helmet; absolutely NOT a flat crown with hanging beads)')
+HATOVR = dict(liubei='a simple bold GOLDEN hair crown: a small gold crown on his topknot with one green jade gem in front and two short green ribbons hanging behind, drawn big and clear with a thick dark outline (absolutely NOT a flat board crown with hanging bead strings)', yuanshao='a tall golden-yellow metal helmet with a large flowing red plume on top (a proud warlord helmet; absolutely NOT a flat crown with hanging beads)')
 BEARD = dict(long="a long black beard down to the chest", short="a short trimmed beard", goatee="a thin goatee", mustache="a long mustache", bushy="a thick bushy beard")
 WEAP = dict(glaive="a long glaive (long pole with a broad curved blade)", halberd="a long halberd (pole with a crescent side blade)", spear="a long spear",
  axe="a big battle axe", bow="a bow", fan="a white feather fan", scroll="a bamboo scroll", staff="a wooden staff", sword="a straight sword",
@@ -31,7 +31,7 @@ SPECIAL = dict(
 
 # 얼굴 차별점: 장수마다 다르게 (나이·얼굴형·머리·표정·눈에 띄는 물건)
 FACE = dict(
- liubei='a kind gentle middle-aged face, calm warm smile, big earlobes',
+ liubei='a kind, gentle, trustworthy face of a man in his mid-30s, calm warm smile (NOT angry, not frowning), soft friendly eyes, big earlobes, a short neat black mustache and a small chin beard',
  guanyu='a reddish face, long narrow eyes, dignified calm look',
  zhangfei='a round face, huge round glaring eyes, wide shouting mouth, bristling tiger whiskers',
  zhaoyun='a young handsome clean-shaven face, bright friendly confident smile, with a long flowing PURE WHITE helmet plume (the plume is white, NOT black, NOT blue; no black ponytail, black hair stays hidden inside the helmet)',
@@ -158,7 +158,7 @@ HORSE_CAP = ['guanyu','lvbu','zhaoyun','machao','liubei','caocao','sunce','gongs
 HORSE = dict(guanyu='a big red horse (the Red Hare)', lvbu='a big red horse (the Red Hare)', zhaoyun='a white horse', liubei='a white horse with a white blaze on its forehead', caocao='a dark brown horse')
 
 TEST = None   # 몇 명만 시험할 때는 ['guanyu'] 처럼 적어요
-REDO = {'zhaoyun', 'machao', 'jiangwei', 'pangtong', 'fazheng', 'caocao', 'yuanshao'}   # 얼굴을 새로 잡을 장수 (자기 옛 그림을 기준으로 쓰지 않음)
+REDO = {'liubei', 'zhaoyun', 'machao', 'jiangwei', 'pangtong', 'fazheng', 'caocao', 'yuanshao'}   # 얼굴을 새로 잡을 장수 (자기 옛 그림을 기준으로 쓰지 않음)
 
 def style_of(g):
     wk = g['look'].get('weapon', 'none')
@@ -290,6 +290,7 @@ for gid, g in G.items():
     style_note = '' if any(it['ref'] for it in items if it['k'] == 'b') else '걷는 그림표에는 guanyu_sheet.png (그림체만 참고) · '
     note = '첨부할 기준 그림: ' + style_note + ', '.join(f"{it['label']}에는 {'마음에 든 걷는 그림 ' if it['k'] == 'h' else '예전 '}{it['ref']}" for it in items if it['ref'])
     if gid == 'lvbu': note += ' · 걷는 그림표에는 방천화극 그림도 같이 첨부(2장)'
+    if gid == 'liubei': note = '★ 다시 만들기: 새 금관·순한 얼굴로 걷는 그림표부터 새로 만들고, 그 그림을 첨부해 말 탄 그림표도 다시 · ' + note
     if e.get('frames') and not w9: note += ' · 게임에는 아직 옛 6장 그림이 들어 있어요'
     note = note.replace(' · ·', ' ·').rstrip(' ·')
     rows.append(dict(id=gid, name=g['name'], en=EN[gid], f=g['f'], type={'S':'보병','C':'기병','A':'궁병','M':'책사'}[g['type']] + ' · ' + STYLE_KO[style_of(g)], desc=g['desc'], items=items, note=note, horse=gid in HORSE_CAP, ingame=w9 or h9))

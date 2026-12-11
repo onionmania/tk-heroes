@@ -2484,6 +2484,7 @@ $('bfast').addEventListener('click', () => { Sound.init(); speed = speed === 1 ?
 function scoreTarget(u, e, info) {
   let s = typeMul(u.type, e.type) * 100 - e.troops * 0.25;
   if (e.troops <= calcDmgEst(u, e)) s += 90;
+  if (isRanged(u) && coverOf(u, e)) s -= 30;   // 숨은 적보다 드러난 적을 쏴요
   if (G.diff === 'hard' && u.side === 'E' && isRanged(e)) s += 45;
   if (info && info.far) s -= 40;
   if (info && info.weak) s -= 30;
@@ -2592,7 +2593,7 @@ async function strike(a, t, o) {
     const sx = proj.x, sy = proj.y, ex = t.x - dir * 14, ey = t.y - 50, arc = 40 + hexDist(a, t) * 14;
     await tween(240 + hexDist(a, t) * 30, k => { proj.x = sx + (ex - sx) * k; proj.y = sy + (ey - sy) * k - Math.sin(k * Math.PI) * arc; if (type === 'A') a.dx = -dir * 8 * (1 - k); });
     proj.ms = 0;
-    hit(a, t, o.mult || 1, fx, o);
+    hit(a, t, o.mult || 1, fx, Object.assign({}, o, { shot: true }));
     await wait(240);
   }
   a.dx = a.dy = 0; a.wa = 0; a.pose = 0;
@@ -2609,11 +2610,23 @@ async function strike(a, t, o) {
 }
 
 function calcDmgEst(a, t) { return (14 + a.troops * 0.24) * (a.atk / t.def) * typeMul(a.type, t.type) * (a.side === 'E' ? DIFF[G.diff].foeDmg : DIFF[G.diff].myDmg); }
-function calcDmg(a, t, mult) {
+/* 멀리서 쏘는 공격을 막아 주는 자리: 쏘는 쪽 바로 앞 칸이 바위·나무이거나, 풀숲 안에 있을 때 */
+function coverOf(a, t) {
+  const cl = B.cells[hkey(t.c, t.r)];
+  if (cl && cl.bush) return 'bush';
+  if (hexDist(a, t) <= 1) return null;
+  const [tx, ty] = hexXY(t.c, t.r), [ax, ay] = hexXY(a.c, a.r), dx = ax - tx, dy = ay - ty, L = Math.hypot(dx, dy) || 1;
+  return nbrs(t.c, t.r).some(h => {
+    const n = B.cells[hkey(h.c, h.r)]; if (!n || (n.block !== 1 && n.block !== 2)) return false;
+    const [x, y] = hexXY(h.c, h.r); return ((x - tx) * dx + (y - ty) * dy) / (Math.hypot(x - tx, y - ty) * L) > 0.8;
+  }) ? 'rock' : null;
+}
+function calcDmg(a, t, mult, ranged) {
   let d = (14 + a.troops * 0.24) * (a.atk / t.def) * typeMul(a.type, t.type) * mult * (a.buff > 0 ? 1.4 : 1) * rand(.9, 1.1);
   if (a.side === 'P') d *= DIFF[G.diff].myDmg * (1 + 0.06 * (G.forge || 0)) * (B.castleSide === 'L' ? 1.2 : 1);
   else d *= B.tutorial ? 0.35 : DIFF[G.diff].foeDmg;
-  if (B.cells[hkey(t.c, t.r)].bush) d *= 0.8;
+  if (ranged && coverOf(a, t)) d *= 0.6;              // 바위·나무 뒤나 풀숲 속: 화살·불덩이를 덜 맞아요
+  else if (B.cells[hkey(t.c, t.r)].bush) d *= 0.85;   // 풀숲은 가까이 붙어 싸울 때도 조금 막아 줘요
   if (t.rest) d *= 0.7;
   return Math.max(3, Math.round(d));
 }
@@ -2631,11 +2644,13 @@ function pop(u, text, color, big) {
 function addFx(kind, x, y, ms, extra) { B.fx.push(Object.assign({ kind, x, y, t0: T, ms: ms / speed }, extra || {})); }
 
 function hit(a, t, mult, fx, o) {
-  const d = calcDmg(a, t, mult);
+  const cov = o.shot ? coverOf(a, t) : null;
+  const d = calcDmg(a, t, mult, !!o.shot);
   const tm = typeMul(a.type, t.type), dir = a.face;
   t.troops = Math.max(0, t.troops - d); t.flashT = T; t.kickT = T; t.kickDir = dir;
   pop(t, '-' + d, tm > 1 ? '#ffe45a' : '#ffffff', o.big || tm > 1);
   if (tm > 1 && !o.quiet) pop(t, '효과 만점!', '#7dff9a');
+  else if (cov && !o.quiet) pop(t, cov === 'bush' ? '풀숲에 숨었다!' : '바위 뒤에 숨었다!', '#9fd8ff');
   addFx(fx || 'slash', t.x, t.y - 50, 380, { dir, big: o.big, small: true });
   addFx('impact', t.x - dir * 12, t.y - 54, 300, { dir, big: o.big || tm > 1 });
   sparks(t.x - dir * 12, t.y - 54, dir, o.big ? 22 : 12);
@@ -2734,7 +2749,9 @@ function drawBoard() {
     const [x, y] = hexXY(e.c, e.r), m = typeMul(sel.type, e.type);
     hexPath(x, y, .96); g.fillStyle = B.skillMode ? 'rgba(255,140,40,.5)' : 'rgba(224,71,60,.45)'; g.fill();
     g.strokeStyle = (T / 200 | 0) % 2 ? '#ffffff' : '#ff8f84'; g.lineWidth = 4; g.stroke();
+    const hid = (isRanged(sel) && coverOf(sel, e)) ? '숨음' : '';
     if (m !== 1) txt(m > 1 ? '유리!' : '불리', x, y - 128 - Math.abs(Math.sin(T / 200)) * 6, 24, m > 1 ? '#7dff9a' : '#ff8f84', 'center', INK, 6);
+    if (hid) txt(hid, x, y - (m !== 1 ? 156 : 128) - Math.abs(Math.sin(T / 200)) * 6, 22, '#9fd8ff', 'center', INK, 6);
   });
   /* 움직일 수 있는 우리 장수 표시 */
   if (myTurn && !sel) alive('P').forEach(u => {

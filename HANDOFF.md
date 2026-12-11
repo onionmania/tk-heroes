@@ -227,3 +227,5 @@ samgukji/
   obstacles2 → rock3 rock4 tree3 tree4 tree5 pond2 / castle2 → castle2 camp2
 - 글씨체 미리보기: tools/fonts.html (아티팩트 「삼국지 글씨체 고르기」). 둥근모꼴은 아티팩트에선 막힘.
 - GitHub: onionmania/tk-heroes. 수정하면 바로 tools/push.sh "메시지" 로 올리기(raw/ 원본은 안 올림). index.html = 게임.
+- 엄폐: 원거리 공격(화살·불덩이)은 쏘는 쪽 바로 앞 칸이 바위·나무이거나 풀숲 속이면 피해 60%(coverOf). 풀숲은 근접 85%. 적 AI는 드러난 적을 먼저 쏨. 목표 위에 '숨음' 표시.
+- 유비 다시 만들기 요청: 면류관 → 금관(초록 옥·리본), 순한 얼굴. REDO에 넣음.
