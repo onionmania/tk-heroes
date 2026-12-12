@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>삼국지 꼬마 영웅전</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f4068">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Jua&display=swap" rel="stylesheet">
@@ -3204,5 +3209,6 @@ const startGame = d => boot(d || {});
 if (hot && hot.ready) hot.ready(startGame); else startGame((hot && hot.data) || {});
 
 </script>
+<script>try{if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js');}catch(e){}</script>
 </body>
 </html>

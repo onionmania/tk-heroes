@@ -4,7 +4,7 @@ set -e
 SRC=/home/claude/samgukji; DST=/home/claude/tk-heroes
 find "$DST" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 tar -C "$SRC" --exclude=./raw --exclude=./dist --exclude='./test/*.png' --exclude='__pycache__' -cf - . | tar -C "$DST" -xf -
-cp "$SRC/dist/index.html" "$DST/index.html"
+cp "$SRC/dist/index.html" "$DST/index.html"; cp "$SRC"/pwa/* "$DST"/
 cd "$DST"
 git add -A
 git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit -q -m "$1
