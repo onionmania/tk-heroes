@@ -1,8 +1,12 @@
 /* ===== 전투: 육각형 칸 ===== */
 let B = null;
-const HC = 11, HR = 7;                 // 가로 11칸, 세로 7칸
-const HW = 100, HRH = 66, HH = 88;     // 칸 너비, 줄 간격, 칸 높이
-const BX = 65, BY = 104;               // 전장 왼쪽 위
+const HC = 13, HR = 9;                 // 가로 13칸, 세로 9칸
+const WB = 88, HHB = 74, P0 = 57, PS0 = 0.86;   // 칸 너비, 칸 높이, 줄 간격, 맨 위 줄의 크기(원근)
+const BY = 98;                                   // 전장 맨 위
+const YROW = r => BY + HHB / 2 + P0 * (PS0 * r + (1 - PS0) * r * r / (2 * (HR - 1)));
+const Y0 = YROW(0), Y1 = YROW(HR - 1);
+/* 원근: 위쪽(먼 곳)은 작게, 아래쪽(가까운 곳)은 크게 */
+const persp = y => PS0 + (1 - PS0) * Math.max(0, Math.min(1, (y - Y0) / (Y1 - Y0)));
 const US = 0.79;                       // 장수 크기
 const MOVE = { C: 4, S: 3, A: 2, M: 2 };
 const FAST = { zhaoyun: 1, machao: 1, lvbu: 1, zhangliao: 1, sunce: 1, gongsunzan: 1, pangde: 1, xiahouyuan: 1 };
@@ -12,7 +16,7 @@ function horseOn(id, side) { return HORSE_CAP.includes(id) && (side === 'E' || (
 /* 말을 안 탄 장수는 보병이에요 (이동·상성 모두). 말을 타면 기병이에요. */
 function typeOf(gen, side) { return horseOn(gen.id, side || 'P') ? 'C' : gen.type === 'C' ? 'S' : gen.type; }
 function moveOf(gen, mounted, type) { return MOVE[type] + (FAST[gen.id] && (mounted || !HORSE_CAP.includes(gen.id)) ? 1 : 0); }
-function hexXY(c, r) { return [BX + c * HW + (r & 1 ? HW / 2 : 0) + HW / 2, BY + r * HRH + HH / 2]; }
+function hexXY(c, r) { const y = YROW(r); return [640 + (c - (HC - 1) / 2 - 0.25 + (r & 1 ? 0.5 : 0)) * WB * persp(y), y]; }
 function cube(c, r) { const x = c - (r - (r & 1)) / 2; return [x, r, -x - r]; }
 function hexDist(a, b) { const A = cube(a.c, a.r), C = cube(b.c, b.r); return Math.max(Math.abs(A[0] - C[0]), Math.abs(A[1] - C[1]), Math.abs(A[2] - C[2])); }
 function nbrs(c, r) {
@@ -23,13 +27,13 @@ const hkey = (c, r) => c + r * HC;
 function hexAt(x, y) {
   let best = null, bd = 1e9;
   for (let r = 0; r < HR; r++) for (let c = 0; c < HC; c++) {
-    const [hx, hy] = hexXY(c, r), d = (hx - x) ** 2 + ((hy - y) * 1.25) ** 2;
+    const [hx, hy] = hexXY(c, r), sc = persp(hy), d = ((hx - x) / (WB / 2 * sc)) ** 2 + ((hy - y) / (HHB / 2 * sc)) ** 2;
     if (d < bd) { bd = d; best = { c, r }; }
   }
-  return bd < 62 * 62 ? best : null;
+  return bd < 1.5 ? best : null;
 }
 function hexPath(cx, cy, s) {
-  const rx = HW / 2 * s, ry = HH / 2 * s;
+  const ps = persp(cy), rx = WB / 2 * s * ps, ry = HHB / 2 * s * ps;
   g.beginPath(); g.moveTo(cx, cy - ry); g.lineTo(cx + rx, cy - ry / 2); g.lineTo(cx + rx, cy + ry / 2);
   g.lineTo(cx, cy + ry); g.lineTo(cx - rx, cy + ry / 2); g.lineTo(cx - rx, cy - ry / 2); g.closePath();
 }
@@ -78,15 +82,15 @@ function startBattle(o) {
   /* 장애물: 가운데에만 */
   const R = Math.random;
   for (let r = 0; r < HR; r++) for (let c = 0; c < HC; c++) B.cells[hkey(c, r)] = { c, r, block: 0, bush: false };
-  const nPond = 1, nBlock = o.tutorial ? 2 : 4 + (R() * 3 | 0), nBush = o.tutorial ? 1 : 2 + (R() * 3 | 0);
-  const mid = () => ({ c: 3 + (R() * 5 | 0), r: R() * HR | 0 });
+  const nPond = 1, nBlock = o.tutorial ? 2 : 6 + (R() * 4 | 0), nBush = o.tutorial ? 1 : 3 + (R() * 3 | 0);
+  const mid = () => ({ c: 4 + (R() * 5 | 0), r: R() * HR | 0 });
   for (let i = 0, t = 0; i < nBlock && t < 50; t++) { const h = mid(), cl = B.cells[hkey(h.c, h.r)]; if (!cl.block) { cl.block = R() < .5 ? 1 : 2; i++; } }
   for (let i = 0, t = 0; i < nPond && t < 50; t++) { const h = mid(), cl = B.cells[hkey(h.c, h.r)]; if (!cl.block) { cl.block = 3; i++; } }
   for (let i = 0, t = 0; i < nBush && t < 50; t++) { const h = mid(), cl = B.cells[hkey(h.c, h.r)]; if (!cl.block && !cl.bush) { cl.bush = true; i++; } }
   /* 배치 */
-  const rowsFor = n => [[3], [2, 4], [1, 3, 5], [0, 2, 4, 6], [1, 2, 3, 4, 5]][n - 1];
+  const rowsFor = n => [[4], [3, 5], [2, 4, 6], [1, 3, 5, 7], [2, 3, 4, 5, 6]][n - 1];
   const add = (list, side) => {
-    const rows = rowsFor(list.length), col = side === 'P' ? 1 : 9;
+    const rows = rowsFor(list.length), col = side === 'P' ? 2 : 10;
     list.forEach((e, i) => {
       const r = rows[i], [x, y] = hexXY(col, r), pw = unitPower(e.gen);
       B.cells[hkey(col, r)].block = 0;
@@ -254,7 +258,7 @@ function battleTap(x, y) {
   if (!B || B.busy || !B.waitTurn || B.over) return;
   /* 장수 몸을 눌러도 그 장수를 고른 걸로 쳐요 */
   let u = null, bd = 1e9;
-  B.units.forEach(v => { if (v.gone || v.troops <= 0 || (v.side === 'P' && v.acted)) return; const dx = x - v.x, dy = y - (v.y - 40); if (Math.abs(dx) < 36 && dy > -80 && dy < 70) { const d = dx * dx + dy * dy; if (d < bd) { bd = d; u = v; } } });
+  B.units.forEach(v => { if (v.gone || v.troops <= 0 || (v.side === 'P' && v.acted)) return; const dx = x - v.x, dy = y - (v.y - 40); const kk = persp(v.y) * 0.95; if (Math.abs(dx) < 36 * kk && dy > -80 * kk && dy < 70 * kk) { const d = dx * dx + dy * dy; if (d < bd) { bd = d; u = v; } } });
   const h = u ? { c: u.c, r: u.r } : hexAt(x, y); if (!h) { deselect(); updateBar(); return; }
   if (!u) { u = unitAt(h.c, h.r); if (u && u.side === 'P' && u.acted) u = null; }
   if (u && u.side === 'P') {
@@ -581,8 +585,9 @@ function drawBoard() {
     let fill = 'rgba(255,255,255,.05)', line = 'rgba(26,20,35,.3)', lw = 2;
     if (opts && !B.skillMode && opts.reach.has(k) && !(sel.c === c && sel.r === r)) { fill = 'rgba(74,125,240,.42)'; line = '#bcd2ff'; lw = 3; }
     g.fillStyle = fill; g.fill(); g.strokeStyle = line; g.lineWidth = lw; g.stroke();
-    if (cl.bush) { const im = pickProp('bush', Object.assign({ c, r }, cl)); im ? drawSpr(im, x, y + 24, 1) : drawSpr(BUSH, x, y + 22, 1.6); }
-    if (cl.block === 3) { const im = pickProp('pond', Object.assign({ c, r }, cl)); im ? drawSpr(im, x, y + 30, 1) : drawSpr(POND, x, y + 26, 1.7); }
+    const kp = persp(y) * 0.88;
+    if (cl.bush) { const im = pickProp('bush', Object.assign({ c, r }, cl)); im ? drawSpr(im, x, y + 24 * kp, kp) : drawSpr(BUSH, x, y + 22 * kp, 1.6 * kp); }
+    if (cl.block === 3) { const im = pickProp('pond', Object.assign({ c, r }, cl)); im ? drawSpr(im, x, y + 30 * kp, kp) : drawSpr(POND, x, y + 26 * kp, 1.7 * kp); }
   }
   /* 고른 장수 칸 */
   if (sel) { const [x, y] = hexXY(sel.c, sel.r); hexPath(x, y, .96); g.fillStyle = 'rgba(255,216,102,.45)'; g.fill(); g.strokeStyle = '#ffd866'; g.lineWidth = 4; g.stroke(); }
@@ -605,6 +610,12 @@ function drawBoard() {
 }
 
 function drawUnit(u) {
+  const kS = persp(u.y) * 0.95, pvx = u.x, pvy = u.y + 26;
+  g.save(); g.translate(pvx, pvy); g.scale(kS, kS); g.translate(-pvx, -pvy);
+  drawUnit0(u);
+  g.restore();
+}
+function drawUnit0(u) {
   const P = u.side === 'P';
   const col = P ? FACTIONS[G.nation].color : (FACTIONS[u.gen.f] || {}).color || '#888';
   const kb = Math.max(0, 1 - (T - u.kickT) * speed / 280), kx = (u.kickDir || 0) * 22 * kb * kb;
@@ -629,7 +640,8 @@ function drawUnit(u) {
 function drawBadge(u) {
   if (u.gone) return;
   const P = u.side === 'P', x = Math.round(u.x + u.dx), y = Math.round(u.y + 12);
-  const w = 80, h = 20, acted = P && u.acted && B.waitTurn;
+  const w = 80, h = 20, acted = P && u.acted && B.waitTurn, bk = persp(u.y) * 0.92;
+  g.save(); g.translate(x, y); g.scale(bk, bk); g.translate(-x, -y);
   g.globalAlpha = u.alpha * (acted ? 0.85 : 0.94);
   g.fillStyle = INK; g.fillRect(x - w / 2 - 2, y - 2, w + 4, h + 7);
   g.fillStyle = acted ? '#5a5f6e' : P ? '#26306e' : '#6e2630'; g.fillRect(x - w / 2, y, w, h);
@@ -641,13 +653,13 @@ function drawBadge(u) {
   if (u.rest) g.drawImage(iconCv('S'), x + w / 2 - 4, y - 22, 22, 22);
   if (u.buff > 0) txt('▲', x - w / 2 - 8, y + 10, 20, '#ff6a5a', 'center', INK, 4);
   if (acted) txt('✓', x + w / 2 + 8, y + 10, 22, '#ffffff', 'center', INK, 5);
-  g.globalAlpha = 1;
+  g.globalAlpha = 1; g.restore();
 }
 function pickProp(kind, cl) { const L = PROPS && PROPS[kind]; return L && L.length ? L[(cl.c * 7 + cl.r * 13 + (B.seedV || 0)) % L.length] : null; }
 function drawObstacle(cl) {
-  const [x, y] = hexXY(cl.c, cl.r);
-  if (PROPS) { const im = pickProp(cl.block === 1 ? 'rock' : 'tree', cl); if (im) { drawSpr(im, x, y + (cl.block === 1 ? 26 : 30), 1); return; } }
-  if (cl.block === 1) drawSpr(ROCK, x, y + 22, 1.7); else drawSpr(TREE, x, y + 24, 1.9);
+  const [x, y] = hexXY(cl.c, cl.r), kp = persp(y) * 0.88;
+  if (PROPS) { const im = pickProp(cl.block === 1 ? 'rock' : 'tree', cl); if (im) { drawSpr(im, x, y + (cl.block === 1 ? 26 : 30) * kp, kp); return; } }
+  if (cl.block === 1) drawSpr(ROCK, x, y + 22 * kp, 1.7 * kp); else drawSpr(TREE, x, y + 24 * kp, 1.9 * kp);
 }
 
 function drawFx(f) {
