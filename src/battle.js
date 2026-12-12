@@ -629,7 +629,7 @@ function drawUnit(u) {
 function drawBadge(u) {
   if (u.gone) return;
   const P = u.side === 'P', x = Math.round(u.x + u.dx), y = Math.round(u.y + 12);
-  const w = 98, h = 20, acted = P && u.acted && B.waitTurn;
+  const w = 80, h = 20, acted = P && u.acted && B.waitTurn;
   g.globalAlpha = u.alpha * (acted ? 0.85 : 0.94);
   g.fillStyle = INK; g.fillRect(x - w / 2 - 2, y - 2, w + 4, h + 7);
   g.fillStyle = acted ? '#5a5f6e' : P ? '#26306e' : '#6e2630'; g.fillRect(x - w / 2, y, w, h);
