@@ -235,3 +235,4 @@ samgukji/
 - 앱 설치(PWA): pwa/ 폴더(manifest, sw.js, 아이콘), push.sh가 루트로 복사. 화면 맞춤 fit()은 visualViewport 사용.
 - 유리/불리/숨음 글씨는 drawLabels()에서 맨 위에 그려요. 장수 5명은 0,2,4,6,8줄.
 - 효과 6종 추가 연결(thunder, slash, smash, thrust, hit→impact, roar). 남은 임시 효과: chain, charm, heal, buff, guard, dust, smoke, splash, wind, victory 등.
+- 효과 5종 추가(chain, charm, heal, buff, guard; 초록 배경은 cut_fx.py <이름> green). 쉬기(방어)할 때 방어막(guard) 표시. 남은 임시: dust, smoke, splash, wind, victory.

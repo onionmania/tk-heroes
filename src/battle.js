@@ -309,7 +309,7 @@ function skillTargets(u) {
 }
 $('brest').addEventListener('click', () => {
   Sound.init(); if (!B || !B.sel || B.busy) return;
-  const u = B.sel; u.rest = true; gain(u, 15); pop(u, '방어 태세!', '#9fd8ff'); Sound.play('buff');
+  const u = B.sel; u.rest = true; gain(u, 15); pop(u, '방어 태세!', '#9fd8ff'); addFx('guard', u.x, u.y - 50, 900); Sound.play('buff');
   B.busy = true; deselect(); u.acted = true; maybeFinishTurn();
 });
 $('bend').addEventListener('click', () => {
@@ -364,7 +364,7 @@ async function aiAct(u, foeSide) {
   B.active = u;
   await wait(150);
   const plan = planFor(u, foeSide);
-  if (plan.act === 'rest') { u.rest = true; pop(u, '방어 태세!', '#9fd8ff'); await wait(300); }
+  if (plan.act === 'rest') { u.rest = true; pop(u, '방어 태세!', '#9fd8ff'); addFx('guard', u.x, u.y - 50, 900); await wait(300); }
   else await execute(u, plan, reachMap(u));
   B.active = null;
 }
@@ -499,7 +499,7 @@ function hit(a, t, mult, fx, o) {
   pop(t, '-' + d, tm > 1 ? '#ffe45a' : '#ffffff', o.big || tm > 1);
   if (tm > 1 && !o.quiet) pop(t, '효과 만점!', '#7dff9a');
   else if (cov && !o.quiet) pop(t, cov === 'bush' ? '풀숲에 숨었다!' : '바위 뒤에 숨었다!', '#9fd8ff');
-  addFx(fx || 'slash', t.x, t.y - 50, 380, { dir, big: o.big, small: true });
+  addFx(fx || 'slash', t.x, t.y - 50, ({ chain: 1100, charm: 1000, heal: 800, buff: 800 })[fx] || 380, { dir, big: o.big, small: true });
   addFx('impact', t.x - dir * 12, t.y - 54, 300, { dir, big: o.big || tm > 1 });
   sparks(t.x - dir * 12, t.y - 54, dir, o.big ? 22 : 12);
   hitStop(o.big ? 170 : 85);
@@ -757,10 +757,12 @@ function drawFx(f) {
       break;
     }
     case 'chain': {
+      if (fxFrame('chain', Math.min(8, k * 9 | 0), x, y + 14, .55, .5, .5, false)) break;
       for (let i = 0; i < 6; i++) { const a = T / 120 + i * 1.05, r = 50 * (1 - k * .5); R(Math.cos(a) * r - 7, Math.sin(a) * r * .5 - 7, 14, 14, i % 2 ? '#c9a0ff' : '#8a5ad8'); R(Math.cos(a) * r - 3, Math.sin(a) * r * .5 - 3, 6, 6, '#fff'); }
       break;
     }
     case 'charm': {
+      if (fxFrame('charm', Math.min(8, k * 9 | 0), x, y - 6, .62, .5, .5, false)) break;
       for (let i = 0; i < 5; i++) {
         const hx = (i - 2) * 26, hy = -k * 80 - i * 10 + 26;
         R(hx - 8, hy - 6, 6, 6, '#ff7aa8'); R(hx + 2, hy - 6, 6, 6, '#ff7aa8'); R(hx - 8, hy, 16, 6, '#ff7aa8'); R(hx - 5, hy + 6, 10, 4, '#ff7aa8'); R(hx - 2, hy + 10, 4, 3, '#ff7aa8');
@@ -768,10 +770,13 @@ function drawFx(f) {
       break;
     }
     case 'heal': {
+      if (fxFrame('heal', Math.min(8, k * 9 | 0), x, y + 70, .72, .5, 1, false)) break;
       for (let i = 0; i < 5; i++) { const hx = (i - 2) * 24 + Math.sin(i * 5) * 6, hy = 34 - k * 110 - (i % 2) * 20; R(hx - 4, hy - 11, 8, 22, '#7dff9a'); R(hx - 11, hy - 4, 22, 8, '#7dff9a'); }
       break;
     }
+    case 'guard': { fxFrame('guard', Math.min(8, k * 9 | 0), x, y, .5, .5, .5, false); break; }
     case 'buff': {
+      if (fxFrame('buff', Math.min(8, k * 9 | 0), x, y + 70, .62, .5, 1, false)) break;
       for (let i = 0; i < 4; i++) { const hx = (i - 1.5) * 28, hy = 34 - k * 110 - (i % 2) * 18; R(hx - 5, hy, 10, 20, '#ff6a5a'); R(hx - 11, hy, 22, 6, '#ff6a5a'); R(hx - 7, hy - 6, 14, 6, '#ff6a5a'); R(hx - 3, hy - 11, 6, 5, '#ff6a5a'); }
       break;
     }
