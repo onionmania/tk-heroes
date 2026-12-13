@@ -661,10 +661,10 @@ function drawObstacle(cl) {
 }
 
 /* 효과 그림띠(9칸)에서 한 칸 그리기. ax,ay = 기준점(0~1), rot = 돌리기 */
-function fxFrame(name, i, x, y, sc, ax, ay, flip, rot) {
+function fxFrame(name, i, x, y, sc, ax, ay, flip, rot, sy) {
   const im = FXIMG[name]; if (!im) return false;
   const fw = im.width / 9, fh = im.height;
-  g.save(); g.translate(Math.round(x), Math.round(y)); if (rot) g.rotate(rot); g.scale(flip ? -sc : sc, sc);
+  g.save(); g.translate(Math.round(x), Math.round(y)); if (rot) g.rotate(rot); g.scale(flip ? -sc : sc, sy || sc);
   g.drawImage(im, Math.round(i * fw), 0, Math.round(fw), fh, -fw * ax, -fh * ay, fw, fh);
   g.restore(); return true;
 }
@@ -673,6 +673,7 @@ function drawFx(f) {
   const R = (dx, dy, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x + dx), Math.round(y + dy), w, h); };
   switch (f.kind) {
     case 'thrust': {
+      if (fxFrame('thrust', Math.min(8, k * 9 | 0), x - (f.dir || 1) * 26, y, f.big ? .62 : .5, .5, .5, (f.dir || 1) < 0)) break;
       const dir = f.dir || 1, head = Math.min(1, k / .35), fade = k < .4 ? 1 : 1 - (k - .4) / .6, len = f.big ? 130 : 100;
       g.globalAlpha = Math.max(0, fade);
       [[0, 14, '#a8dcff'], [0, 6, '#ffffff'], [-18, 4, '#a8dcff'], [16, 4, '#a8dcff']].forEach(([dy, h, c], i) => {
@@ -683,6 +684,7 @@ function drawFx(f) {
     }
     case 'slash':
     case 'smash': {
+      if (f.kind === 'smash' ? fxFrame('smash', Math.min(8, k * 9 | 0), x, y + 46, .62, .5, .7, false) : fxFrame('slash', Math.min(8, k * 9 | 0), x - (f.dir || 1) * 6, y, f.big ? .62 : .5, .5, .5, (f.dir || 1) < 0)) break;
       const dir = f.dir || 1, sm = f.kind === 'smash', big = sm || f.big, sc = .8;
       const head = Math.min(1, k / .4), fade = k < .4 ? 1 : 1 - (k - .4) / .6;
       const r = (big ? 98 : 80) * sc, cx = -36 * sc, a0 = sm ? -2.4 : -2.0, a1 = sm ? 1.3 : 0.95;
@@ -704,6 +706,7 @@ function drawFx(f) {
       break;
     }
     case 'impact': {
+      if (fxFrame('hit', Math.min(8, k * 9 | 0), x, y, f.big ? .5 : .38, .5, .5, false)) break;
       if (k < .7) {
         const s = (f.big ? 1.3 : .85) * (k < .25 ? .4 + 2.4 * k : 1 - (k - .25) * 1.1);
         const star = (r1, r2, c) => {
@@ -717,6 +720,7 @@ function drawFx(f) {
       break;
     }
     case 'roar': {
+      if (fxFrame('roar', Math.min(8, k * 9 | 0), x, y, .55, .5, .5, false)) { txt('으아아!', x, y - 90 - k * 20, 30, '#fff', 'center', INK, 7); break; }
       for (let i = 0; i < 3; i++) { const r = (24 + i * 22) * (0.4 + k); g.strokeStyle = i % 2 ? '#fff' : '#ffd866'; g.lineWidth = 8 * (1 - k) + 1; g.strokeRect(x - r, y - r, r * 2, r * 2); }
       txt('으아아!', x, y - 90 - k * 20, 30, '#fff', 'center', INK, 7);
       break;
@@ -730,6 +734,7 @@ function drawFx(f) {
       break;
     }
     case 'thunder': {
+      if (fxFrame('thunder', Math.min(8, k * 9 | 0), x, y + 40, 1, .5, .95, false, 0, 2.4)) break;
       if (k < .75) {
         const pts = [[0, -360], [-16, -240], [12, -180], [-20, -80], [8, -36], [0, 36]];
         g.lineJoin = 'miter';

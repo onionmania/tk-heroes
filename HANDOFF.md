@@ -234,3 +234,4 @@ samgukji/
 - 효과 그림 5종 연결(art/fx_arrow·arrowrain·fireball·fire·firesea, tools/cut_fx.py, FXART/FXIMG, battle.js fxFrame). 나머지 16종은 아직 코드로 그린 임시 효과.
 - 앱 설치(PWA): pwa/ 폴더(manifest, sw.js, 아이콘), push.sh가 루트로 복사. 화면 맞춤 fit()은 visualViewport 사용.
 - 유리/불리/숨음 글씨는 drawLabels()에서 맨 위에 그려요. 장수 5명은 0,2,4,6,8줄.
+- 효과 6종 추가 연결(thunder, slash, smash, thrust, hit→impact, roar). 남은 임시 효과: chain, charm, heal, buff, guard, dust, smoke, splash, wind, victory 등.
