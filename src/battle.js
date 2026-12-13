@@ -88,7 +88,7 @@ function startBattle(o) {
   for (let i = 0, t = 0; i < nPond && t < 50; t++) { const h = mid(), cl = B.cells[hkey(h.c, h.r)]; if (!cl.block) { cl.block = 3; i++; } }
   for (let i = 0, t = 0; i < nBush && t < 50; t++) { const h = mid(), cl = B.cells[hkey(h.c, h.r)]; if (!cl.block && !cl.bush) { cl.bush = true; i++; } }
   /* 배치 */
-  const rowsFor = n => [[4], [3, 5], [2, 4, 6], [1, 3, 5, 7], [2, 3, 4, 5, 6]][n - 1];
+  const rowsFor = n => [[4], [3, 5], [2, 4, 6], [1, 3, 5, 7], [0, 2, 4, 6, 8]][n - 1];
   const add = (list, side) => {
     const rows = rowsFor(list.length), col = side === 'P' ? 2 : 10;
     list.forEach((e, i) => {
