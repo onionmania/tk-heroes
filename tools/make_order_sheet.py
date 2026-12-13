@@ -473,7 +473,8 @@ for sid, name, en, desc, pr in FX:
     bgk = '초록' if 'GREEN (#00FF00) background' in pr else '분홍'
     rows.append(dict(id=sid, name=name, en=en, f='fx', type='효과', desc=desc,
                      items=[dict(k='b', label='효과 그림표', file=sid + '.png', prompt=pr, done=os.path.exists('raw/' + sid + '.png'))],
-                     note='첨부할 기준 그림: guanyu_sheet.png (그림체만 참고) · 배경이 ' + bgk + '색이에요 · 9장면이 시작→끝 순서', horse=False))
+                     note=('✅ 게임에 들어갔어요 · ' if os.path.exists('art/' + sid + '.png') else '') + '첨부할 기준 그림: guanyu_sheet.png (그림체만 참고) · 배경이 ' + bgk + '색이에요 · 9장면이 시작→끝 순서', horse=False,
+                     ingame=os.path.exists('art/' + sid + '.png')))
 order = order + ['fx']
 
 TROOP = [('troop_S','보병','Spearman','창과 방패를 든 꼬마 보병.','a small foot soldier with a spear and a round wooden shield, plain helmet.'),

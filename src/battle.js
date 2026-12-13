@@ -377,6 +377,7 @@ async function walk(u, reach, toKey) {
   for (let i = 1; i < path.length; i++) {
     const [x0, y0] = [u.x, u.y], [x1, y1] = hexXY(path[i].c, path[i].r);
     if (x1 !== x0) u.face = x1 > x0 ? 1 : -1;
+    addFx('dust', x0, y0 + 30, 480, {});
     await tween(260, k => { u.x = x0 + (x1 - x0) * k; u.y = y0 + (y1 - y0) * k; u.dy = -Math.abs(Math.sin(k * Math.PI)) * 8; });
     u.c = path[i].c; u.r = path[i].r;
   }
@@ -489,7 +490,7 @@ function pop(u, text, color, big) {
   const stack = B.pops.filter(p => p.u === u && T - p.t0 < 350).length;
   B.pops.push({ u, x: u.x, y: u.y - 112 - stack * 40, text, color, t0: T, big });
 }
-function addFx(kind, x, y, ms, extra) { B.fx.push(Object.assign({ kind, x, y, t0: T, ms: ms / speed }, extra || {})); }
+function addFx(kind, x, y, ms, extra) { B.fx.push(Object.assign({ kind, x, y, t0: T + ((extra && extra.delay) || 0) / speed, ms: ms / speed }, extra || {})); }
 
 function hit(a, t, mult, fx, o) {
   const cov = o.shot ? coverOf(a, t) : null;
@@ -519,7 +520,7 @@ async function checkDeaths() {
   const dead = B.units.filter(u => !u.gone && u.troops <= 0);
   if (!dead.length) return;
   Sound.play('down');
-  dead.forEach(u => { u.gone = true; pop(u, '물러간다!', '#ffb0a8'); });
+  dead.forEach(u => { u.gone = true; pop(u, '물러간다!', '#ffb0a8'); addFx('smoke', u.x, u.y + 24, 800, {}); });
   await tween(380, k => dead.forEach(u => { u.alpha = 1 - k; u.dx = (u.side === 'P' ? -1 : 1) * 40 * k; }));
 }
 
@@ -537,7 +538,8 @@ async function doSkill(u, target, from, reach) {
     await tween(300, k => { u.dy = -30 * Math.sin(k * Math.PI); u.wa = -2.6 * Math.sin(k * Math.PI * .5); });
     tween(260, k => { u.wa = -2.6 + 4.4 * easeOut(k); }).then(() => tween(220, k => { u.wa = 1.8 * (1 - k); }));
     u.dy = 0;
-    foes.forEach(t => addFx(fx === 'fire' && FXIMG.firesea ? 'firesea' : fx, t.x, t.y - 50, fx === 'arrow' || fx === 'fire' ? 900 : 700, { dir: u.face }));
+    const windy = fx === 'fire' && u.gen.id === 'zhugeliang' && FXIMG.wind;
+    foes.forEach(t => { if (windy) addFx('wind', t.x - u.face * 70, t.y - 40, 700, { dir: u.face }); addFx(fx === 'fire' && FXIMG.firesea ? 'firesea' : fx, t.x, t.y - 50, fx === 'arrow' || fx === 'fire' ? 900 : 700, { dir: u.face, delay: windy ? 350 : 0 }); });
     Sound.play(fx === 'fire' ? 'fire' : fx === 'thunder' ? 'thunder' : fx === 'arrow' ? 'arrow' : 'big');
     await wait(320);
     foes.forEach(t => hit(u, t, m || 1.0, fx, { quiet: true }));
@@ -669,6 +671,7 @@ function fxFrame(name, i, x, y, sc, ax, ay, flip, rot, sy) {
   g.restore(); return true;
 }
 function drawFx(f) {
+  if (T < f.t0) return;
   const k = Math.min(1, (T - f.t0) / Math.max(1, f.ms)), x = f.x, y = f.y;
   const R = (dx, dy, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x + dx), Math.round(y + dy), w, h); };
   switch (f.kind) {
@@ -774,6 +777,10 @@ function drawFx(f) {
       for (let i = 0; i < 5; i++) { const hx = (i - 2) * 24 + Math.sin(i * 5) * 6, hy = 34 - k * 110 - (i % 2) * 20; R(hx - 4, hy - 11, 8, 22, '#7dff9a'); R(hx - 11, hy - 4, 22, 8, '#7dff9a'); }
       break;
     }
+    case 'dust': { fxFrame('dust', Math.min(8, k * 9 | 0), x, y, f.sc || .3, .5, 1, false); break; }
+    case 'smoke': { fxFrame('smoke', Math.min(8, k * 9 | 0), x, y, .5, .5, .8, false); break; }
+    case 'splash': { fxFrame('splash', Math.min(8, k * 9 | 0), x, y, f.sc || .34, .5, .7, false); break; }
+    case 'wind': { fxFrame('wind', Math.min(8, k * 9 | 0), x, y, .5, .5, .5, (f.dir || 1) < 0); break; }
     case 'guard': { fxFrame('guard', Math.min(8, k * 9 | 0), x, y, .5, .5, .5, false); break; }
     case 'buff': {
       if (fxFrame('buff', Math.min(8, k * 9 | 0), x, y + 70, .62, .5, 1, false)) break;
@@ -826,6 +833,7 @@ function renderBattle() {
   B.units.forEach(u => { if (u.alpha > 0.02) list.push({ y: u.y, u }); });
   list.sort((a, b) => a.y - b.y).forEach(o => o.u ? drawUnit(o.u) : drawObstacle(o.ob));
   B.units.forEach(drawBadge);
+  if (FXIMG.splash && T > (B.nextSplash || 0)) { B.nextSplash = T + 1800 + Math.random() * 2600; const ps = Object.values(B.cells).filter(c => c.block === 3); if (ps.length) { const c = ps[Math.random() * ps.length | 0], [px, py] = hexXY(c.c, c.r); addFx('splash', px, py + 30 * persp(py) * .88, 900, { sc: .3 * persp(py) }); } }
   drawLabels();
   /* 효과 */
   B.fx = B.fx.filter(f => T - f.t0 < f.ms);

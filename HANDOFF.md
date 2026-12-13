@@ -236,3 +236,4 @@ samgukji/
 - 유리/불리/숨음 글씨는 drawLabels()에서 맨 위에 그려요. 장수 5명은 0,2,4,6,8줄.
 - 효과 6종 추가 연결(thunder, slash, smash, thrust, hit→impact, roar). 남은 임시 효과: chain, charm, heal, buff, guard, dust, smoke, splash, wind, victory 등.
 - 효과 5종 추가(chain, charm, heal, buff, guard; 초록 배경은 cut_fx.py <이름> green). 쉬기(방어)할 때 방어막(guard) 표시. 남은 임시: dust, smoke, splash, wind, victory.
+- 효과 4종 추가(dust 걸을 때, smoke 물러날 때, splash 연못에서 가끔, wind 제갈량 동남풍 화공). 남은 효과: victory(승리 폭죽). 주문서에 효과 적용 현황 표시(art/fx_*.png 있으면 '게임에 들어갔어요').
