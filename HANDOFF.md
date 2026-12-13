@@ -230,3 +230,7 @@ samgukji/
 - 엄폐: 원거리 공격(화살·불덩이)은 쏘는 쪽 바로 앞 칸이 바위·나무이거나 풀숲 속이면 피해 60%(coverOf). 풀숲은 근접 85%. 적 AI는 드러난 적을 먼저 쏨. 목표 위에 '숨음' 표시.
 - 유비 다시 만들기 요청: 면류관 → 금관(초록 옥·리본), 순한 얼굴. REDO에 넣음.
 - 전투판 13×9, 원근(위쪽 86% 크기), 장수/장애물/표시줄 크기를 y 위치로 조절(persp). 배경은 나중에 비스듬한 그림으로 교체 예정.
+
+- 효과 그림 5종 연결(art/fx_arrow·arrowrain·fireball·fire·firesea, tools/cut_fx.py, FXART/FXIMG, battle.js fxFrame). 나머지 16종은 아직 코드로 그린 임시 효과.
+- 앱 설치(PWA): pwa/ 폴더(manifest, sw.js, 아이콘), push.sh가 루트로 복사. 화면 맞춤 fit()은 visualViewport 사용.
+- 유리/불리/숨음 글씨는 drawLabels()에서 맨 위에 그려요. 장수 5명은 0,2,4,6,8줄.

@@ -440,6 +440,7 @@ async function strike(a, t, o) {
     const sx = proj.x, sy = proj.y, ex = t.x - dir * 14, ey = t.y - 50, arc = 40 + hexDist(a, t) * 14;
     await tween(240 + hexDist(a, t) * 30, k => { proj.x = sx + (ex - sx) * k; proj.y = sy + (ey - sy) * k - Math.sin(k * Math.PI) * arc; if (type === 'A') a.dx = -dir * 8 * (1 - k); });
     proj.ms = 0;
+    if (type === 'A') addFx('arrowhit', ex, ey, 300, { dir });
     hit(a, t, o.mult || 1, fx, Object.assign({}, o, { shot: true }));
     await wait(240);
   }
@@ -536,7 +537,7 @@ async function doSkill(u, target, from, reach) {
     await tween(300, k => { u.dy = -30 * Math.sin(k * Math.PI); u.wa = -2.6 * Math.sin(k * Math.PI * .5); });
     tween(260, k => { u.wa = -2.6 + 4.4 * easeOut(k); }).then(() => tween(220, k => { u.wa = 1.8 * (1 - k); }));
     u.dy = 0;
-    foes.forEach(t => addFx(fx, t.x, t.y - 50, 700, { dir: u.face }));
+    foes.forEach(t => addFx(fx === 'fire' && FXIMG.firesea ? 'firesea' : fx, t.x, t.y - 50, fx === 'arrow' || fx === 'fire' ? 900 : 700, { dir: u.face }));
     Sound.play(fx === 'fire' ? 'fire' : fx === 'thunder' ? 'thunder' : fx === 'arrow' ? 'arrow' : 'big');
     await wait(320);
     foes.forEach(t => hit(u, t, m || 1.0, fx, { quiet: true }));
@@ -597,9 +598,6 @@ function drawBoard() {
     const [x, y] = hexXY(e.c, e.r), m = typeMul(sel.type, e.type);
     hexPath(x, y, .96); g.fillStyle = B.skillMode ? 'rgba(255,140,40,.5)' : 'rgba(224,71,60,.45)'; g.fill();
     g.strokeStyle = (T / 200 | 0) % 2 ? '#ffffff' : '#ff8f84'; g.lineWidth = 4; g.stroke();
-    const hid = (isRanged(sel) && coverOf(sel, e)) ? '숨음' : '';
-    if (m !== 1) txt(m > 1 ? '유리!' : '불리', x, y - 128 - Math.abs(Math.sin(T / 200)) * 6, 24, m > 1 ? '#7dff9a' : '#ff8f84', 'center', INK, 6);
-    if (hid) txt(hid, x, y - (m !== 1 ? 156 : 128) - Math.abs(Math.sin(T / 200)) * 6, 22, '#9fd8ff', 'center', INK, 6);
   });
   /* 움직일 수 있는 우리 장수 표시 */
   if (myTurn && !sel) alive('P').forEach(u => {
@@ -662,6 +660,14 @@ function drawObstacle(cl) {
   if (cl.block === 1) drawSpr(ROCK, x, y + 22 * kp, 1.7 * kp); else drawSpr(TREE, x, y + 24 * kp, 1.9 * kp);
 }
 
+/* 효과 그림띠(9칸)에서 한 칸 그리기. ax,ay = 기준점(0~1), rot = 돌리기 */
+function fxFrame(name, i, x, y, sc, ax, ay, flip, rot) {
+  const im = FXIMG[name]; if (!im) return false;
+  const fw = im.width / 9, fh = im.height;
+  g.save(); g.translate(Math.round(x), Math.round(y)); if (rot) g.rotate(rot); g.scale(flip ? -sc : sc, sc);
+  g.drawImage(im, Math.round(i * fw), 0, Math.round(fw), fh, -fw * ax, -fh * ay, fw, fh);
+  g.restore(); return true;
+}
 function drawFx(f) {
   const k = Math.min(1, (T - f.t0) / Math.max(1, f.ms)), x = f.x, y = f.y;
   const R = (dx, dy, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x + dx), Math.round(y + dy), w, h); };
@@ -716,6 +722,7 @@ function drawFx(f) {
       break;
     }
     case 'fire': {
+      if (fxFrame('fire', Math.min(8, k * 9 | 0), x, y + 44, .42, .5, 1)) break;
       for (let i = 0; i < 7; i++) {
         const px = (i - 3) * 16, h = (34 + (i * 37 % 40)) * Math.sin(Math.PI * Math.min(1, k * 1.1)) * (0.7 + 0.3 * Math.sin(T / 40 + i));
         R(px - 8, 46 - h, 16, h, '#e0473c'); R(px - 5, 46 - h * .72, 10, h * .72, '#ff9a3a'); R(px - 2, 46 - h * .4, 4, h * .4, '#ffe45a');
@@ -732,7 +739,10 @@ function drawFx(f) {
       const r = 60 * k; R(-r, 32, r * 2, 7, '#ffe45a');
       break;
     }
+    case 'firesea': { fxFrame('firesea', Math.min(8, k * 9 | 0), x, y + 44, .46, .5, 1); break; }
+    case 'arrowhit': { fxFrame('arrow', 3 + Math.min(2, k * 3 | 0), x - (f.dir || 1) * 26, y, .34, .5, .5, (f.dir || 1) < 0); break; }
     case 'arrow': {
+      if (fxFrame('arrowrain', Math.min(8, k * 9 | 0), x, y + 40, .5, .5, 1)) break;
       for (let i = 0; i < 5; i++) {
         const kk = Math.min(1, k * 1.6 - i * .08); if (kk <= 0 || kk >= 1) continue;
         const ax = (i - 2) * 22 - 100 * (1 - kk), ay = -220 * (1 - kk) + 26;
@@ -761,17 +771,36 @@ function drawFx(f) {
       break;
     }
     case 'p-arrow': {
+      if (f.ly !== undefined && Math.hypot(x - f.lx, y - f.ly) > 0.5) f.ang = Math.atan2(y - f.ly, x - f.lx);
+      f.lx = x; f.ly = y; if (f.ang === undefined) f.ang = f.dir > 0 ? 0 : Math.PI;
+      if (fxFrame('arrow', (T / 60 | 0) % 3, x, y, .34, .6, .5, false, f.ang)) break;
       g.strokeStyle = INK; g.lineWidth = 8; g.beginPath(); g.moveTo(x - f.dir * 38, y); g.lineTo(x, y); g.stroke();
       g.strokeStyle = '#e8d2a0'; g.lineWidth = 4; g.beginPath(); g.moveTo(x - f.dir * 38, y); g.lineTo(x, y); g.stroke();
       R(f.dir > 0 ? 0 : -9, -5, 9, 10, '#e6ecf2');
       break;
     }
     case 'p-orb': {
+      if (f.ly !== undefined && Math.hypot(x - f.lx, y - f.ly) > 0.5) f.ang = Math.atan2(y - f.ly, x - f.lx);
+      f.lx = x; f.ly = y; if (f.ang === undefined) f.ang = f.dir > 0 ? 0 : Math.PI;
+      if (fxFrame('fireball', (T / 70 | 0) % 9, x, y, .34, .6, .5, false, f.ang)) break;
       R(-14, -14, 28, 28, INK); R(-10, -10, 20, 20, '#ff9a3a'); R(-6, -6, 12, 12, '#ffe45a'); R(-2, -2, 4, 4, '#fff');
       R(-f.dir * 22 - 5, -5, 10, 10, '#e0473c'); R(-f.dir * 34 - 3, -3, 6, 6, '#e0473c');
       break;
     }
   }
+}
+
+/* 유리·불리·숨음 글씨: 나무나 장수 뒤에 가려지지 않게 맨 위에 그려요 */
+function drawLabels() {
+  const sel = B.sel, opts = B.opts;
+  const tset = sel && (B.skillMode ? skillTargets(sel) : (opts && opts.targets));
+  if (!tset) return;
+  tset.forEach((info, e) => {
+    const [x, y] = hexXY(e.c, e.r), m = typeMul(sel.type, e.type);
+    const hid = (isRanged(sel) && coverOf(sel, e)) ? '숨음' : '';
+    if (m !== 1) txt(m > 1 ? '유리!' : '불리', x, y - 128 - Math.abs(Math.sin(T / 200)) * 6, 24, m > 1 ? '#7dff9a' : '#ff8f84', 'center', INK, 6);
+    if (hid) txt(hid, x, y - (m !== 1 ? 156 : 128) - Math.abs(Math.sin(T / 200)) * 6, 22, '#9fd8ff', 'center', INK, 6);
+  });
 }
 
 function renderBattle() {
@@ -787,6 +816,7 @@ function renderBattle() {
   B.units.forEach(u => { if (u.alpha > 0.02) list.push({ y: u.y, u }); });
   list.sort((a, b) => a.y - b.y).forEach(o => o.u ? drawUnit(o.u) : drawObstacle(o.ob));
   B.units.forEach(drawBadge);
+  drawLabels();
   /* 효과 */
   B.fx = B.fx.filter(f => T - f.t0 < f.ms);
   B.fx.forEach(drawFx);

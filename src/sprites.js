@@ -462,9 +462,10 @@ function drawSwords() {
 const SPR = { gen: {}, sol: {}, castle: {}, icon: {}, url: {} };
 /* ── 그림 파일(art/)로 만든 장수: 몸·무기를 따로 불러와 무기를 휘두를 수 있게 해요 ── */
 const ARTIMG = {};
-const BGIMG = {}, PROPIMG = {};
+const BGIMG = {}, PROPIMG = {}, FXIMG = {};
 function loadArt() {
   const jobs = [];
+  Object.keys(FXART).forEach(t => jobs.push(new Promise(r => { const im = new Image(); im.onload = () => { FXIMG[t] = im; r(); }; im.onerror = () => r(); im.src = FXART[t]; })));
   Object.keys(PROPART).forEach(t => jobs.push(new Promise(r => { const im = new Image(); im.onload = () => { PROPIMG[t] = im; r(); }; im.onerror = () => r(); im.src = PROPART[t]; })));
   Object.keys(BGART).forEach(t => jobs.push(new Promise(r => { const im = new Image(); im.onload = () => { BGIMG[t] = im; r(); }; im.onerror = () => r(); im.src = BGART[t]; })));
   Object.keys(ART).forEach(id => {

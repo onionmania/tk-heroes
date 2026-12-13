@@ -24,11 +24,18 @@ let selCity = null, pickNation = 'shu', pickDiff = 'easy';
 let titleBg = null, mapBg = null, cloudCv = null;
 
 function fit() {
-  const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+  /* 화면 크기를 여러 방법으로 읽어서, 설치한 앱(전체화면)에서도 가운데에 딱 맞게 */
+  const vv = window.visualViewport, de = document.documentElement;
+  const W = Math.round(Math.min(window.innerWidth || 1e9, de.clientWidth || 1e9, vv ? vv.width + vv.offsetLeft : 1e9)) || 1280;
+  const H = Math.round(Math.min(window.innerHeight || 1e9, de.clientHeight || 1e9, vv ? vv.height + vv.offsetTop : 1e9)) || 720;
+  const s = Math.min(W / 1280, H / 720);
   scale = s > 0 ? s : 1;
-  stage.style.transform = `translate(${-640 * scale}px,${-360 * scale}px) scale(${scale})`;
+  stage.style.left = '0px'; stage.style.top = '0px';
+  stage.style.transform = `translate(${(W - 1280 * scale) / 2}px,${(H - 720 * scale) / 2}px) scale(${scale})`;
 }
-window.addEventListener('resize', fit);
+['resize', 'orientationchange', 'fullscreenchange', 'pageshow', 'load'].forEach(ev => window.addEventListener(ev, () => { fit(); setTimeout(fit, 300); }));
+if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+setInterval(fit, 1000);
 
 function tween(ms, fn) { return new Promise(res => tweens.push({ t: 0, ms: Math.max(1, ms), fn, res })); }
 const wait = ms => tween(ms, null);

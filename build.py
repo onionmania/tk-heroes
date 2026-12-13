@@ -34,7 +34,10 @@ def make_bg():
     pr={}
     for f in sorted(os.listdir('art')):
         if f.startswith('prop_') and f.endswith('.png'): pr[f[5:-4]]=webp('art/'+f)
-    return 'const BGART = '+json.dumps(out)+';\nconst PROPART = '+json.dumps(pr)+';\n'
+    fx={}
+    for f in sorted(os.listdir('art')):
+        if f.startswith('fx_') and f.endswith('.png'): fx[f[3:-4]]=webp('art/'+f)
+    return 'const BGART = '+json.dumps(out)+';\nconst PROPART = '+json.dumps(pr)+';\nconst FXART = '+json.dumps(fx)+';\n'
 open(src+'art.js','w',encoding='utf8').write(make_art()+make_bg())
 js='\n'.join(open(src+f,encoding='utf8').read() for f in ['data.js','art.js','sprites.js','audio.js','game.js','battle.js','ending.js','main.js'])
 assert '</script' not in js
