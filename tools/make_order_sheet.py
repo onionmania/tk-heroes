@@ -158,7 +158,7 @@ HORSE_CAP = ['guanyu','lvbu','zhaoyun','machao','liubei','caocao','sunce','gongs
 HORSE = dict(guanyu='a big red horse (the Red Hare)', lvbu='a big red horse (the Red Hare)', zhaoyun='a white horse', liubei='a white horse with a white blaze on its forehead', caocao='a dark brown horse')
 
 TEST = None   # 몇 명만 시험할 때는 ['guanyu'] 처럼 적어요
-REDO = {'liubei', 'zhaoyun', 'machao', 'jiangwei', 'pangtong', 'fazheng', 'caocao', 'yuanshao', 'xunyu', 'caimao', 'huangzu', 'madai'}   # 얼굴을 새로 잡을 장수 (자기 옛 그림을 기준으로 쓰지 않음)
+REDO = {'liubei', 'zhaoyun', 'machao', 'jiangwei', 'pangtong', 'fazheng', 'caocao', 'yuanshao', 'xunyu', 'chengong', 'caimao', 'huangzu', 'madai'}   # 얼굴을 새로 잡을 장수 (자기 옛 그림을 기준으로 쓰지 않음)
 
 def style_of(g):
     wk = g['look'].get('weapon', 'none')
@@ -497,7 +497,9 @@ order = order + ['troop']
 # ── 다시 만들기 목록 (퀄리티 점검 결과, 2026-12-14) ──
 REDO_LIST = [
  ('liubei', '① 가장 먼저', '관이 얇은 판+구슬줄이라 흐리고 얼굴이 작아 보여요. 색도 칙칙해요.', ''),
- ('xunyu', '② 머리가 너무 커요', '머리가 키의 절반쯤이라 어린아이처럼 보여요. 어른 비율로 다시 만들어요.',
+ ('chengong', '② 머리가 엄청 커요 (진궁)', '머리가 몸의 절반쯤이라 아이처럼 보여요. 어른 비율로 다시 만들어요.',
+  "The head must be only about ONE THIRD of the total body height (3.5 heads tall, like Guan Yu's sheet), NOT a big round oversized head. A mature, sharp, calm adult strategist about 40 years old with a lean face; keep his current outfit colors, hat and props."),
+ ('xunyu', '②-2 순욱도 머리가 커요', '머리가 키의 절반쯤이라 어린아이처럼 보여요. 어른 비율로 다시 만들어요.',
   "The head must be only about ONE THIRD of the total body height (3.5 heads tall, like Guan Yu's sheet), NOT a big round child-like head. A mature, calm, neat adult man about 35 years old with a refined face; keep the light blue robe, teal sash and small teal hat ornament."),
  ('pangtong', '③ 옷이 칙칙해요', '보라 옷이 한 덩어리라 밋밋하고, 걷는 3번째 동작의 다리가 회색이에요.',
   "Make the outfit richer: deep purple robe with a lighter lavender collar and a gold-trimmed belt with clear outlines. Legs and shoes are dark brown and look EXACTLY the same in every frame (no gray legs). Keep the clever smirking face, the topknot, the gourd and the wooden staff."),
