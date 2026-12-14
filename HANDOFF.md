@@ -237,3 +237,4 @@ samgukji/
 - 효과 6종 추가 연결(thunder, slash, smash, thrust, hit→impact, roar). 남은 임시 효과: chain, charm, heal, buff, guard, dust, smoke, splash, wind, victory 등.
 - 효과 5종 추가(chain, charm, heal, buff, guard; 초록 배경은 cut_fx.py <이름> green). 쉬기(방어)할 때 방어막(guard) 표시. 남은 임시: dust, smoke, splash, wind, victory.
 - 효과 4종 추가(dust 걸을 때, smoke 물러날 때, splash 연못에서 가끔, wind 제갈량 동남풍 화공). 남은 효과: victory(승리 폭죽). 주문서에 효과 적용 현황 표시(art/fx_*.png 있으면 '게임에 들어갔어요').
+- 주문서 이름을 '제작노트'로 변경. '다시 만들기' 탭(유비·순욱·방통·법정·채모·황조·마대 7명, make_order_sheet.py의 REDO_LIST).

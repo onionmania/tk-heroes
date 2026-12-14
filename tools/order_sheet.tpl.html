@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>스프라이트 주문서</title>
+<title>제작노트</title>
 <style>
 :root{--bg:#f6f3ec;--card:#fff;--ink:#2a2622;--sub:#6b645b;--line:#e0d9cc;--acc:#2f7a4d;--acc2:#e8f2ea;--warn:#b8641a}
 @media (prefers-color-scheme:dark){:root{--bg:#1f1d1a;--card:#2a2723;--ink:#f1ece3;--sub:#a79f93;--line:#3d3933;--acc:#6fc48e;--acc2:#2b3a31;--warn:#e0a060}}
@@ -54,7 +54,7 @@ textarea{width:100%;min-height:150px;font:13px/1.45 ui-monospace,Menlo,Consolas,
 </head>
 <body>
 <div class="wrap">
-<h1>스프라이트 주문서</h1>
+<h1>제작노트</h1>
 <p class="sub">장수·효과마다 정사각형 그림표 한 장(9장면)을 만들어요. 붙여넣을 문장과 진행 상황을 적는 표예요.</p>
 
 <div class="box">
@@ -93,7 +93,7 @@ const inGame = r => !!(r.ingame || st(r.id).g);
 const nDone = r => r.items.filter(i => iDone(r, i)).length;
 const isDone = r => nDone(r) === nItems(r);
 function stats() {
-  let d = 0, tot = 0, g = 0; DATA.rows.filter(r => r.f !== 'scene' && r.f !== 'fx' && r.f !== 'troop').forEach(r => { d += nDone(r); tot += nItems(r); if (inGame(r)) g++; });
+  let d = 0, tot = 0, g = 0; DATA.rows.filter(r => r.f !== 'scene' && r.f !== 'fx' && r.f !== 'troop' && r.f !== 'redo').forEach(r => { d += nDone(r); tot += nItems(r); if (inGame(r)) g++; });
   $('p1').textContent = d; $('p2').textContent = g; $('tot').textContent = tot;
   $('bar').style.width = (100 * d / tot) + '%';
   document.querySelectorAll('.tab').forEach(t => {
