@@ -5,7 +5,7 @@ from scipy import ndimage
 src, cols, rows, names = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4:]
 im = np.array(Image.open(src).convert('RGB')).astype(int)
 r, g, b = im[..., 0], im[..., 1], im[..., 2]
-bgm = (r > 170) & (b > 170) & (g < r - 40) & (g < b - 40)      # 분홍·자홍(배경과 반짝이 표시)
+bgm = (r > 170) & (b > 170) & (g < r - 40) & (g < b - 40) & (g < 135)      # 분홍·자홍(배경과 반짝이 표시)
 alpha = ~bgm
 alpha = ndimage.binary_opening(alpha, iterations=1)
 H, W = alpha.shape
@@ -24,6 +24,6 @@ for i, nm in enumerate(names):
     rgba[..., 3] = keep[by0:by1, bx0:bx1] * 255
     # 테두리의 분홍 번짐 줄이기
     rr, gg, bb = rgba[..., 0].astype(int), rgba[..., 1].astype(int), rgba[..., 2].astype(int)
-    pinkish = (rr > 150) & (bb > 150) & (gg < rr - 50)
+    pinkish = (rr > 150) & (bb > 150) & (gg < rr - 50) & (gg < 135)
     rgba[pinkish, 3] = 0
     Image.fromarray(rgba).save(f'art/prop_{nm}.png'); print(nm, rgba.shape[1], rgba.shape[0])
