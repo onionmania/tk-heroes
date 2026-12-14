@@ -18,6 +18,13 @@ for gid in G:   # data.js 순서(나라별)대로
     if e.get('hframes'): r['hr'] = [url(f'art/{gid}_h{i}.png') for i in range(e['hframes'])]
     r['sc'] = sizes.scale(gid, 'f'); r['hsc'] = sizes.scale(gid, 'h') if r.get('hr') else 1
     rows.append(r)
+# 병사 그림(꼬마 보병 등)도 같이 보여요
+for tid, nm, tp in [('troop_S', '꼬마 보병', 'S'), ('troop_A', '꼬마 궁병', 'A'), ('troop_C', '꼬마 기병', 'C'), ('troop_M', '꼬마 깃발병', 'M')]:
+    if os.path.exists(f'art/{tid}_f0.png'):
+        n = len([f for f in os.listdir('art') if f.startswith(tid + '_f') and f[len(tid) + 2:-4].isdigit()])
+        try: sc = sizes.scale(tid, 'f')
+        except Exception: sc = 1
+        rows.append(dict(id=tid, name=nm, type=tp, typeName='병사', thrust=(tp == 'S'), fr=[url(f'art/{tid}_f{i}.png') for i in range(n)], sc=sc, hsc=1))
 t = open('tools/viewer.tpl.html', encoding='utf8').read()
 out = t.replace('/*__DATA__*/', 'const DATA = ' + json.dumps(rows, ensure_ascii=False) + ';')
 open('tools/viewer.html', 'w', encoding='utf8').write(out)
