@@ -26,12 +26,25 @@ canvas{display:block;image-rendering:pixelated;max-width:100%}
 .g canvas{width:100%}
 .g b{display:block;background:rgba(23,18,32,.8);font-size:13px;padding:2px}
 .g[aria-pressed=true]{border-color:#f2c14e;background:#7dba52}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}
+.cats button{font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:#3b4a35;border-radius:10px;overflow:hidden;color:#fff;text-align:center}
+.card.light{background:#7dba52}
+.card canvas,.card img{width:100%;height:150px;object-fit:contain;image-rendering:pixelated;display:block}
+.card b{display:block;background:rgba(23,18,32,.8);font-size:13px;padding:3px}
+.card small{display:block;background:rgba(23,18,32,.55);font-size:11px;padding:1px}
+.cards.wide{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.cards.wide img{height:auto;aspect-ratio:16/9;image-rendering:auto}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1>움직임확인</h1>
-<p class="sub">게임에 들어간 장수 <b id="count"></b>명. 아래 목록에서 장수를 누르면 크게 보여요. 움직임 속도는 게임과 비슷하게 맞췄어요.</p>
+<p class="sub">제작해서 게임에 넣은 그림을 모두 모아 놓았어요. 위 단추로 종류를 바꿔 보세요.</p>
+<div class="cats" id="cats"></div>
+<div id="sec-gen">
+<p class="sub">장수·부장 <b id="count"></b>명. 아래 목록에서 누르면 크게 보여요. 움직임 속도는 게임과 비슷하게 맞췄어요.</p>
 <canvas id="main" width="840" height="360"></canvas>
 <div class="row" id="acts"></div>
 <div class="row" id="opts"></div>
@@ -42,8 +55,13 @@ canvas{display:block;image-rendering:pixelated;max-width:100%}
 <h2 id="stripname"></h2>
 <div id="strips"></div>
 </div>
+<div id="sec-fx" hidden><p class="sub">효과 <b id="fxn"></b>가지. 9장면이 계속 반복돼요. (아직 없는 것은 「없음」으로 표시)</p><div class="cards" id="fxg"></div></div>
+<div id="sec-prop" hidden><p class="sub">장애물·성·진지 <b id="pn"></b>가지. 게임에서는 이 그림을 크기만 맞춰 써요.</p><div class="cards" id="pg"></div></div>
+<div id="sec-bg" hidden><p class="sub">전투 배경 <b id="bn"></b>장. (평지는 아직 옛 그림이에요)</p><div class="cards wide" id="bgg"></div></div>
+</div>
 <script>
 /*__DATA__*/
+/*__DATA2__*/
 const LABELS={6:['서기','걷기','공격 준비','공격 순간','맞음','승리'],9:['서기','걷기 A','걷기 B','걷기 C','공격 준비','공격 순간','방어','맞음','승리']};
 const ACTS=[['auto','차례로 보기'],['idle','서기'],['walk','걷기'],['attack','공격'],['guard','방어'],['hurt','맞음'],['cheer','승리']];
 const O={act:'auto',horse:false,flip:false,slow:false};
@@ -130,6 +148,22 @@ Promise.all(DATA.map(async g=>{g.fr=await Promise.all(g.fr.map(load));if(g.hr)g.
     requestAnimationFrame(loop);
   });
 });
+
+/* ── 종류 바꾸기 + 효과·소품·배경 보기 ── */
+const SECS=[['gen','장수·부장'],['fx','효과 '+DATA2.fx.length],['prop','장애물·성 '+DATA2.props.length],['bg','배경 '+DATA2.bgs.length]];
+const catsEl=document.getElementById('cats');
+function showSec(k){SECS.forEach(([id])=>{document.getElementById('sec-'+id).hidden=id!==k;});[...catsEl.children].forEach((b,i)=>b.setAttribute('aria-pressed',SECS[i][0]===k));}
+SECS.forEach(([id,t])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>showSec(id);catsEl.appendChild(b);});
+document.getElementById('fxn').textContent=DATA2.fx.length;document.getElementById('pn').textContent=DATA2.props.length;document.getElementById('bn').textContent=DATA2.bgs.length;
+const fxCv=[];
+DATA2.fx.forEach(f=>{const d=document.createElement('div');d.className='card';
+  if(f.url){const c=document.createElement('canvas');c.width=300;c.height=300;d.appendChild(c);const im=new Image();im.onload=()=>{f.im=im;};im.src=f.url;fxCv.push([c,f]);}
+  else{const e=document.createElement('div');e.style.cssText='height:150px;display:flex;align-items:center;justify-content:center;opacity:.6';e.textContent='없음';d.appendChild(e);}
+  const b=document.createElement('b');b.textContent=f.name;d.appendChild(b);document.getElementById('fxg').appendChild(d);});
+setInterval(()=>{const t=Date.now();fxCv.forEach(([c,f])=>{if(!f.im)return;const x=c.getContext('2d');x.clearRect(0,0,300,300);const fw=f.im.width/9,fh=f.im.height,k=((t/110)|0)%12,i=Math.min(8,k),sc=Math.min(280/fw,280/fh);x.imageSmoothingEnabled=false;x.drawImage(f.im,i*fw,0,fw,fh,150-fw*sc/2,150-fh*sc/2,fw*sc,fh*sc);});},60);
+DATA2.props.forEach(p=>{const d=document.createElement('div');d.className='card light';const im=document.createElement('img');im.src=p.url;d.appendChild(im);const b=document.createElement('b');b.textContent=p.name;d.appendChild(b);document.getElementById('pg').appendChild(d);});
+DATA2.bgs.forEach(p=>{const d=document.createElement('div');d.className='card light';const im=document.createElement('img');im.src=p.url;d.appendChild(im);const b=document.createElement('b');b.textContent=p.name;d.appendChild(b);document.getElementById('bgg').appendChild(d);});
+showSec('gen');
 </script>
 </body>
 </html>
