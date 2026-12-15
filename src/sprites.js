@@ -605,7 +605,7 @@ function paintBattle(terrain, leftCol, rightCol, castleSide) {
   if (BI) {   /* 그림 배경이 있으면: 그림 위에 성·진지만 올려요 */
     if (!ARTB) paintBuildings(g, P, leftCol, rightCol, castleSide);
     const big = mk(1280, 720), bg = big.getContext('2d');
-    bg.drawImage(BI, 0, -100, 1280, 820); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, 1280, 720);
+    bg.drawImage(BI, -211, -234, 1702, 958); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, 1280, 720);
     if (ARTB) drawBuildingsArt(bg, leftCol, rightCol, castleSide, terrain);
     return big;
   }
@@ -661,8 +661,8 @@ function drawBuildingsArt(bg, leftCol, rightCol, castleSide, terrain) {
     else { bg.translate(w - edge, 0); bg.scale(-1, 1); bg.drawImage(t, 0, bottom - h, w, h); }
     bg.restore();
   };
-  const castle = (right, col) => put(castles[seed % castles.length], col, 250, right, 292, 12);
-  const camp = (right, col) => put(camps[seed % camps.length], col, 150, !right ? false : true, 262, 8);
+  const castle = (right, col) => put(castles[seed % castles.length], col, 200, right, 232, 12);
+  const camp = (right, col) => put(camps[seed % camps.length], col, 125, !right ? false : true, 205, 8);
   /* 진지는 왼쪽이면 그대로, 오른쪽이면 뒤집지 않고 오른쪽 끝에 */
   if (castleSide === 'R') { castle(true, rightCol); campL(leftCol); }
   else if (castleSide === 'L') { castle(false, leftCol); campR(rightCol); }
