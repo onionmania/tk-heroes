@@ -31,8 +31,8 @@ def lossy(f, q=90):
     b = io.BytesIO(); Image.open(f).convert('RGBA').save(b, 'WEBP', quality=q, alpha_quality=100, method=4)
     return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
 FXN = [('arrow', '화살'), ('arrowrain', '화살비'), ('fireball', '불덩이'), ('fire', '불'), ('firesea', '불바다'), ('thunder', '벼락'), ('slash', '베기'), ('smash', '내려치기'), ('thrust', '찌르기'), ('hit', '맞는 충격'), ('roar', '함성'), ('chain', '사슬'), ('charm', '유혹'), ('heal', '치료'), ('buff', '힘 나는 빛'), ('guard', '방어막'), ('dust', '먼지'), ('smoke', '연기'), ('splash', '물방울'), ('wind', '바람'), ('victory', '승리 폭죽')]
-PN = {'bush': '풀숲', 'camp': '진지', 'castle': '성', 'pond': '연못', 'rock': '바위', 'tree': '나무'}
-BN = {'plain': '평지', 'desert': '사막', 'mountain': '산', 'forest': '숲', 'river': '강'}
+PN = {'cloud': '구름', 'bush': '풀숲', 'camp': '진지', 'castle': '성', 'pond': '연못', 'rock': '바위', 'tree': '나무'}
+BN = {'castle': '성 전투', 'plain': '평지', 'desert': '사막', 'mountain': '산', 'forest': '숲', 'river': '강'}
 D2 = dict(fx=[dict(name=n, url=lossy(f'art/fx_{k}.png') if os.path.exists(f'art/fx_{k}.png') else '') for k, n in FXN],
           props=[], bgs=[])
 import re as _re

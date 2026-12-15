@@ -311,6 +311,13 @@ SCN = [
  ('bg_mountain', '산 배경', 'Mountain', '높은 산 아래 바위 많은 풀밭.', bgp(('tall gray rocky mountains with snowy tops', 'rocky green grass plateau'))),
  ('bg_forest', '숲 배경', 'Forest', '진한 초록 숲 앞의 풀밭.', bgp(('a dense dark green forest line (trees only on the horizon)', 'deep green grass'))),
  ('bg_river', '강 배경', 'River', '뒤쪽에 강이 흐르는 풀밭.', bgp(('a calm blue river running left to right just behind the field, with far hills', 'fresh green grass'))),
+ ('bg_castle', '성 전투 배경', 'Castle assault', '적 성의 성벽이 뒤쪽에 쭉 이어지고 오른쪽 가장자리를 따라 내려와요. 왼쪽에는 우리 쪽 나무 울타리. 성을 지킬 때는 게임이 좌우를 뒤집어 써요.',
+  "Create a retro 16-bit pixel art BATTLE BACKGROUND for a Three Kingdoms (ancient China) strategy game, " + STYLE + "\n"
+  "Wide 16:9 landscape image, the SAME camera, sky, horizon height and grass field as the attached reference background (use the attached image as the layout reference).\n"
+  "Top 18%: sky with a few pixel clouds. Right on the horizon, a long ancient Chinese gray-brick city wall with battlements and small flags runs across the WHOLE width of the picture; at the RIGHT end stands a two-story gate tower with red pillars and a dark curved tile roof and a big red gate facing the field. "
+  "At the right corner the wall turns and continues toward the viewer along the RIGHT edge of the picture as a narrow strip seen from above. "
+  "Along the LEFT edge of the picture, a pointed wooden log palisade fence runs from the horizon down to the bottom as a narrow strip. "
+  "The big middle area (the bottom 80%) is one wide, flat, open green grass field, evenly lit, only tiny texture. The field must stay EMPTY: no trees, rocks, tents, people, horses, animals, text or UI, because game pieces are placed on top of it. No border, no frame."),
  ('obstacles', '장애물 그림표', 'Obstacles', '바위·나무·풀숲·물웅덩이 6가지. 배경이 분홍색이에요!',
   "Create a retro 16-bit pixel art sprite sheet of 6 battlefield obstacles for a Three Kingdoms strategy game, " + STYLE + "\n"
   "Arrange them in a GRID of 3 columns and 2 rows (6 equal cells, invisible grid lines). Each object stays completely inside its own cell with plenty of empty margin. "

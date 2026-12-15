@@ -603,10 +603,14 @@ function paintBattle(terrain, leftCol, rightCol, castleSide) {
   const P = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
   const ARTB = PROPIMG.castle1 && PROPIMG.camp1;
   if (BI) {   /* 그림 배경이 있으면: 그림 위에 성·진지만 올려요 */
-    if (!ARTB) paintBuildings(g, P, leftCol, rightCol, castleSide); else paintWalls(P, leftCol, rightCol, castleSide);
+    if (!ARTB) paintBuildings(g, P, leftCol, rightCol, castleSide);
     const big = mk(1280, 720), bg = big.getContext('2d');
-    bg.drawImage(BI, -211, -234, 1702, 958); bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, 1280, 720);
-    if (ARTB) drawBuildingsArt(bg, leftCol, rightCol, castleSide, terrain);
+    /* 성 전투 배경 그림(bg_castle)이 있으면 그것을 써요. 수비할 때는 좌우를 뒤집어요. */
+    const CB = (castleSide === 'R' || castleSide === 'L') && BGIMG.castle;
+    if (CB) { bg.save(); if (castleSide === 'L') { bg.translate(1280, 0); bg.scale(-1, 1); } bg.drawImage(CB, -211, -234, 1702, 958); bg.restore(); }
+    else bg.drawImage(BI, -211, -234, 1702, 958);
+    bg.imageSmoothingEnabled = false; bg.drawImage(c, 0, 0, 1280, 720);
+    if (ARTB && !CB) drawBuildingsArt(bg, leftCol, rightCol, castleSide, terrain);
     return big;
   }
   /* 하늘: 띠 + 점묘 */
@@ -669,28 +673,6 @@ function drawBuildingsArt(bg, leftCol, rightCol, castleSide, terrain) {
   else { campL(leftCol); campR(rightCol); }
   function campL(col) { const im = camps[seed % camps.length], h = 118, w = im.width * h / im.height; bg.save(); bg.imageSmoothingQuality = 'high'; bg.drawImage(tintFlag(im, col), 6, 172 - h, w, h); bg.restore(); }
   function campR(col) { const im = camps[seed % camps.length], h = 118, w = im.width * h / im.height; bg.save(); bg.translate(1280 - 6, 0); bg.scale(-1, 1); bg.imageSmoothingQuality = 'high'; bg.drawImage(tintFlag(im, col), 0, 172 - h, w, h); bg.restore(); }
-}
-
-/* 성벽·울타리: 땅이 시작되는 곳(뒤)과 양 옆을 따라 쭉 이어서 그려요. (작은 그림 320x180 위에 그려 네 배로 키워요) */
-function paintWalls(P, leftCol, rightCol, castleSide) {
-  const HZ = 35, BOT = 150;
-  const wallBack = (x0, x1, col) => {
-    P(x0, 22, x1 - x0, 13, '#aaa89d');
-    for (let y = 26; y < 35; y += 4) P(x0, y, x1 - x0, 1, '#8c8a80');
-    for (let y = 22; y < 35; y += 4) for (let x = x0 + ((y / 4 | 0) % 2 ? 0 : 4); x < x1; x += 8) P(x, y, 1, 4, '#8c8a80');
-    P(x0, 22, x1 - x0, 1, '#d2d0c4'); P(x0, 34, x1 - x0, 1, '#66645c');
-    for (let x = x0; x < x1; x += 7) { P(x, 19, 4, 3, '#aaa89d'); P(x, 19, 4, 1, '#d2d0c4'); }
-    for (let x = x0 + 20; x < x1 - 8; x += 56) { P(x, 9, 1, 13, '#5a3a22'); P(x + 1, 9, 6, 4, col); P(x + 1, 12, 6, 1, shade(col, .7)); }
-  };
-  const wallSide = (x0, col) => {   // 옆 성벽: 위에서 내려다보인 윗면
-    P(x0, HZ, 12, BOT - HZ, '#9d9b91'); P(x0 + (x0 > 160 ? 0 : 11), HZ, 1, BOT - HZ, '#66645c');
-    for (let y = HZ + 2; y < BOT; y += 7) { P(x0 + (x0 > 160 ? 0 : 7), y, 5, 4, '#d2d0c4'); P(x0 + (x0 > 160 ? 0 : 7), y + 3, 5, 1, '#77756c'); }
-  };
-  const fenceSide = (x0) => { for (let y = HZ - 2; y < BOT; y += 4) { P(x0, y, 5, 8, '#6b4a2b'); P(x0 + 1, y, 1, 8, '#8f6a3d'); P(x0 + 1, y - 1, 3, 1, '#8f6a3d'); P(x0, y + 7, 5, 1, '#4a321c'); } };
-  const fenceBack = (x0, x1) => { for (let x = x0; x < x1; x += 4) { P(x, 27, 3, 8, '#6b4a2b'); P(x, 27, 1, 8, '#8f6a3d'); P(x + 1, 26, 1, 1, '#8f6a3d'); } P(x0, 33, x1 - x0, 1, '#4a321c'); };
-  if (castleSide === 'R') { wallBack(80, 320, rightCol); wallSide(308, rightCol); fenceSide(0); fenceBack(0, 70); }
-  else if (castleSide === 'L') { wallBack(0, 240, leftCol); wallSide(0, leftCol); fenceSide(315); fenceBack(250, 320); }
-  else { fenceSide(0); fenceSide(315); fenceBack(0, 60); fenceBack(260, 320); }
 }
 
 function paintBuildings(g, P, leftCol, rightCol, castleSide) {

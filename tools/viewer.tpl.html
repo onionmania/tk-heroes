@@ -156,11 +156,16 @@ function showSec(k){SECS.forEach(([id])=>{document.getElementById('sec-'+id).hid
 SECS.forEach(([id,t])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>showSec(id);catsEl.appendChild(b);});
 document.getElementById('fxn').textContent=DATA2.fx.length;document.getElementById('pn').textContent=DATA2.props.length;document.getElementById('bn').textContent=DATA2.bgs.length;
 const fxCv=[];
-DATA2.fx.forEach(f=>{const d=document.createElement('div');d.className='card';
-  if(f.url){const c=document.createElement('canvas');c.width=300;c.height=300;d.appendChild(c);const im=new Image();im.onload=()=>{f.im=im;};im.src=f.url;fxCv.push([c,f]);}
+document.getElementById('fxg').className='cards wide';
+DATA2.fx.forEach(f=>{const d=document.createElement('div');d.className='card';d.style.background='#566d4d';
+  if(f.url){const c=document.createElement('canvas');c.width=300;c.height=200;c.style.height='auto';c.style.aspectRatio='3/2';d.appendChild(c);
+    const st=document.createElement('div');st.style.cssText='display:grid;grid-template-columns:repeat(9,1fr);gap:2px;padding:3px;background:rgba(0,0,0,.25)';
+    const mini=[];for(let i=0;i<9;i++){const m=document.createElement('canvas');m.width=60;m.height=60;m.style.cssText='width:100%;height:auto;background:rgba(255,255,255,.08)';st.appendChild(m);mini.push(m);}
+    d.appendChild(st);
+    const im=new Image();im.onload=()=>{f.im=im;const fw=im.width/9,fh=im.height,sc=Math.min(56/fw,56/fh);mini.forEach((m,i)=>{const x=m.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im,i*fw,0,fw,fh,30-fw*sc/2,30-fh*sc/2,fw*sc,fh*sc);});};im.src=f.url;fxCv.push([c,f]);}
   else{const e=document.createElement('div');e.style.cssText='height:150px;display:flex;align-items:center;justify-content:center;opacity:.6';e.textContent='없음';d.appendChild(e);}
   const b=document.createElement('b');b.textContent=f.name;d.appendChild(b);document.getElementById('fxg').appendChild(d);});
-setInterval(()=>{const t=Date.now();fxCv.forEach(([c,f])=>{if(!f.im)return;const x=c.getContext('2d');x.clearRect(0,0,300,300);const fw=f.im.width/9,fh=f.im.height,k=((t/110)|0)%12,i=Math.min(8,k),sc=Math.min(280/fw,280/fh);x.imageSmoothingEnabled=false;x.drawImage(f.im,i*fw,0,fw,fh,150-fw*sc/2,150-fh*sc/2,fw*sc,fh*sc);});},60);
+setInterval(()=>{const t=Date.now();fxCv.forEach(([c,f])=>{if(!f.im)return;const x=c.getContext('2d');const k=Math.floor(t/150)%12,i=Math.min(8,k);x.clearRect(0,0,300,200);const fw=f.im.width/9,fh=f.im.height,sc=Math.min(280/fw,180/fh);x.imageSmoothingEnabled=false;x.drawImage(f.im,i*fw,0,fw,fh,150-fw*sc/2,100-fh*sc/2,fw*sc,fh*sc);x.fillStyle='rgba(255,255,255,.75)';x.font='12px sans-serif';x.fillText((i+1)+' / 9',6,16);});},50);
 DATA2.props.forEach(p=>{const d=document.createElement('div');d.className='card light';const im=document.createElement('img');im.src=p.url;d.appendChild(im);const b=document.createElement('b');b.textContent=p.name;d.appendChild(b);document.getElementById('pg').appendChild(d);});
 DATA2.bgs.forEach(p=>{const d=document.createElement('div');d.className='card light';const im=document.createElement('img');im.src=p.url;d.appendChild(im);const b=document.createElement('b');b.textContent=p.name;d.appendChild(b);document.getElementById('bgg').appendChild(d);});
 showSec('gen');

@@ -819,7 +819,12 @@ function renderBattle() {
   g.save();
   if (B.shake > 0.5) { g.translate(Math.round(rand(-1, 1) * B.shake), Math.round(rand(-1, 1) * B.shake * .6)); B.shake *= 0.86; }
   g.drawImage(B.bg, 0, 0, 1280, 720);
-  for (let i = 0; i < 3; i++) g.drawImage(cloudCv, Math.round(((T / 50 + i * 470) % 1500) - 120), 10 + i * 26, 110, 44);
+  /* 떠다니는 구름: 배경 그림에서 오려 낸 구름 그림을 천천히 흘려요 (평지처럼 하늘이 없는 배경에는 안 그려요) */
+  const CL = B.terrain !== 'plain' ? propList('cloud') : [];
+  if (CL.length) {
+    const CY = [16, 62, 34, 84, 48];
+    CL.forEach((im, i) => { const w = im.width * 0.6, h = im.height * 0.6, span = 1280 + w + 120, x = ((T / (70 + i * 23) + i * 290) % span) - w - 60; g.save(); g.imageSmoothingEnabled = true; g.globalAlpha = 0.92; g.drawImage(im, Math.round(x), CY[i % 5], w, h); g.restore(); });
+  } else if (!BGIMG[B.terrain]) for (let i = 0; i < 3; i++) g.drawImage(cloudCv, Math.round(((T / 50 + i * 470) % 1500) - 120), 10 + i * 26, 110, 44);
   drawBoard();
   /* 장애물과 장수를 위에서 아래 순서로 */
   const list = [];
