@@ -19,7 +19,7 @@ for gid in G:   # data.js 순서(나라별)대로
     r['sc'] = sizes.scale(gid, 'f'); r['hsc'] = sizes.scale(gid, 'h') if r.get('hr') else 1
     rows.append(r)
 # 병사 그림(꼬마 보병 등)도 같이 보여요
-for tid, nm, tp in [('troop_S', '꼬마 보병', 'S'), ('troop_A', '꼬마 궁병', 'A'), ('troop_C', '꼬마 기병', 'C'), ('troop_M', '꼬마 깃발병', 'M')]:
+for tid, nm, tp in [('cap_S', '보병 부장', 'S'), ('cap_A', '궁병 부장', 'A'), ('cap_C', '기병 부장', 'C')]:
     if os.path.exists(f'art/{tid}_f0.png'):
         n = len([f for f in os.listdir('art') if f.startswith(tid + '_f') and f[len(tid) + 2:-4].isdigit()])
         try: sc = sizes.scale(tid, 'f')

@@ -624,13 +624,6 @@ function drawUnit0(u) {
   const flip = u.face < 0, dim = P && u.acted && B.waitTurn ? 0.6 : 1;
   /* 그림자 */
   if (u.alpha >= 1) { g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(u.x + kx, u.y + 24, 34, 9, 0, 0, 7); g.fill(); }
-  /* 병사 둘 */
-  const sol = solSprite(u.type, col);
-  const n = u.troops > u.max * 0.5 ? 2 : u.troops > 0 ? 1 : 0;
-  for (let i = n - 1; i >= 0; i--) {
-    const sx = gx - u.face * (22 + i * 18), sy = gy - 8 - i * 6 + Math.round(Math.sin(T / 300 + i + u.y) * 1);
-    drawSpr(sol, sx, sy, 0.75, flip, u.alpha * dim);
-  }
   const flashing = T - u.flashT < 130;
   const bob = B.sel === u ? -Math.round(Math.abs(Math.sin(T / 170)) * 8) : Math.round(Math.sin(T / 400 + u.y) * 1);
   const shakeX = T - u.flashT < 260 ? Math.round(Math.sin(T / 18) * 4) : 0;

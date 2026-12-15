@@ -477,21 +477,20 @@ for sid, name, en, desc, pr in FX:
                      ingame=os.path.exists('art/' + sid + '.png')))
 order = order + ['fx']
 
-TROOP = [('troop_S','보병','Spearman','창과 방패를 든 꼬마 보병.','a small foot soldier with a spear and a round wooden shield, plain helmet.'),
- ('troop_A','궁병','Archer','활을 든 꼬마 궁병.','a small archer with a bow and a quiver of arrows on the back, cloth cap.'),
- ('troop_C','기병','Cavalry','말을 탄 꼬마 기병.','a small cavalry soldier riding a brown horse, holding a long spear, helmet. Horse and rider both visible, facing RIGHT.'),
- ('troop_M','책사 부하','Strategist aide','깃발을 든 꼬마 부하.','a small aide holding a tall banner flag on a pole, cloth hat.')]
+TROOP = [('cap_S','보병 부장','Infantry captain','칼과 방패를 든 부장 (보병).','an infantry officer holding a sabre in one hand and a round shield in the other, plumed helmet with a tall feather, shoulder armor and a short cape.'),
+ ('cap_A','궁병 부장','Archer captain','활을 든 부장 (궁병).','an archer officer holding a bow with a quiver on the back, plumed light helmet, light armor and a short cape.'),
+ ('cap_C','기병 부장','Cavalry captain','말을 탄 부장 (기병).','a cavalry officer riding a brown horse and holding a long spear, plumed helmet, shoulder armor and a short cape. Horse and rider both visible, facing RIGHT.')]
 for sid, name, en, desc, who in TROOP:
     pr = ("Create a retro 16-bit pixel art character sprite sheet for a Three Kingdoms strategy game for kids, " + STYLE + "\n"
-          "The character: " + who + " It is an ordinary nameless SOLDIER, chibi 3-heads-tall, much plainer and smaller-looking than a hero general. "
-          "IMPORTANT: the clothes (tunic and cap/helmet cloth) are plain LIGHT GRAY-WHITE so the game can recolor them for each kingdom; skin, wood, steel and leather are normal colors. Facing RIGHT.\n"
-          "Square 1:1 image, 9 poses in a GRID of 3 columns x 3 rows, same size, same scale, same foot line in every cell, solid pure MAGENTA (#FF00FF) background, no magenta on the character, no text, no borders.\n"
+          "The character: " + who + " It is an unnamed officer (captain) who leads soldiers: a bit plainer than a hero general, but clearly an officer. Chibi 3.5-heads-tall, adult face with SMALL narrow eyes and a short moustache. "
+          "IMPORTANT: the cloth parts (tunic, cape, plume) are plain LIGHT GRAY-WHITE so the game can recolor them for each kingdom; skin, wood, steel and leather are normal colors. Facing RIGHT. "
+          "Square 1:1 image, 9 poses in a GRID of 3 columns x 3 rows, same size, same scale, same foot line in every cell, solid pure MAGENTA (#FF00FF) background, no magenta on the character, no text.\n"
           "Row 1: walking cycle frames A, B, C (legs and arms in different steps).\n"
-          "Row 2: standing ready / weapon raised ready to attack / attack strike (weapon thrust or arrow released).\n"
+          "Row 2: standing ready / weapon raised ready to attack / attack strike (weapon thrust, swung or arrow released).\n"
           "Row 3: guarding / getting hurt (flinching back) / cheering with arms up.")
-    rows.append(dict(id=sid, name=name, en=en, f='troop', type='병사', desc=desc,
-                     items=[dict(k='b', label='병사 그림표', file=sid + '.png', prompt=pr, done=os.path.exists('raw/' + sid + '.png'))],
-                     note='첨부할 기준 그림: guanyu_sheet.png (그림체만 참고) · 옷은 흰회색으로! 게임에서 나라 색으로 물들여요', horse=False))
+    rows.append(dict(id=sid, name=name, en=en, f='troop', type='부장', desc=desc,
+                     items=[dict(k='b', label='부장 그림표', file=sid + '.png', prompt=pr, done=os.path.exists('raw/' + sid + '.png'))],
+                     note='첨부할 기준 그림: guanyu_sheet.png (그림체만 참고) · 옷·망토·깃털은 흰회색으로! 게임에서 나라 색으로 물들여요 · 나라별 이름(위 병장, 오 부장 …)은 게임이 붙여요', horse=False))
 order = order + ['troop']
 
 # ── 다시 만들기 목록 (퀄리티 점검 결과, 2026-12-14) ──
@@ -517,7 +516,6 @@ REDO_LIST = [
  ('luxun', '⑩ 눈이 너무 동그래요', '눈을 작고 가늘게, 어른스럽게.', "Keep his current outfit, hat and weapon exactly. " + EYES),
  ('ganning', '⑪ 눈이 너무 동그래요', '눈을 작고 가늘게, 어른스럽게.', "Keep his current outfit, bells/accessories and weapon exactly. " + EYES),
  ('lusu', '⑫ 눈이 너무 동그래요', '눈을 작고 가늘게, 어른스럽게.', "Keep his current outfit and props exactly. " + EYES),
- ('troop_S', '⑬ 꼬마 보병도 눈이 동그래요', '눈을 작고 가늘게. (옷은 흰회색 그대로)', "Keep the gray-white tunic, helmet, spear and wooden shield exactly. " + EYES),
 ]
 _by = {r['id']: r for r in rows}
 for gid, title, why, extra in REDO_LIST:
@@ -532,7 +530,7 @@ for gid, title, why, extra in REDO_LIST:
 order = ['redo'] + order
 rows.sort(key=lambda r: order.index(r['f']))
 order = [f for f in order if any(r['f'] == f for r in rows)]
-facs = [dict(id=f, name=F[f]['full'] if f in F else ('다시 만들기' if f == 'redo' else '전장 꾸미기' if f == 'scene' else '병사' if f == 'troop' else '효과'), n=sum(1 for r in rows if r['f'] == f)) for f in order]
+facs = [dict(id=f, name=F[f]['full'] if f in F else ('다시 만들기' if f == 'redo' else '전장 꾸미기' if f == 'scene' else '부장' if f == 'troop' else '효과'), n=sum(1 for r in rows if r['f'] == f)) for f in order]
 data = json.dumps(dict(rows=rows, facs=facs), ensure_ascii=False).replace('</', '<\\/')
 tpl = open('tools/order_sheet.tpl.html', encoding='utf8').read()
 open('tools/order_sheet.html', 'w', encoding='utf8').write(tpl.replace('/*__DATA__*/', 'const DATA = ' + data + ';'))

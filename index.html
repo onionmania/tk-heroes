@@ -649,10 +649,11 @@ const GENERALS = {
 for (const id in GENERALS) GENERALS[id].id = id;
 
 /* 이름 없는 부장(성을 채우는 일반 장수) */
+const CAPNAME = { shu: '의병장', wei: '병장', wu: '부장', dong: '교위', yuan: '도위', gong: '백마장', lvbu: '용병장', biao: '형주장', ma: '서량장', meng: '만병장', huang: '황건적' };   // 나라마다 이름이 달라요 (세 글자 이하)
 function makeCaptain(fid, type, n) {
   const col = FACTIONS[fid].color;
   const weapon = { S: 'spear', A: 'bow', C: 'spear', M: 'staff' }[type];
-  return { id: 'cap_' + fid + '_' + n, name: '부장', f: fid, st: [64, 66, 50, 40, 40], type, generic: true,
+  return { id: 'cap_' + fid + '_' + n, name: CAPNAME[fid] || '부장', f: fid, st: [64, 66, 50, 40, 40], type, generic: true,
     skill: ['힘내라 공격', 'strike', 'slash', 1.8],
     look: { hat: 'helm', hatC: '#8a8f99', plume: col, main: col, sub: '#c9d2e0', weapon, horse: '#7a5230', beard: n % 2 ? 'short' : undefined },
     desc: '' };
@@ -2795,13 +2796,6 @@ function drawUnit0(u) {
   const flip = u.face < 0, dim = P && u.acted && B.waitTurn ? 0.6 : 1;
   /* 그림자 */
   if (u.alpha >= 1) { g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(u.x + kx, u.y + 24, 34, 9, 0, 0, 7); g.fill(); }
-  /* 병사 둘 */
-  const sol = solSprite(u.type, col);
-  const n = u.troops > u.max * 0.5 ? 2 : u.troops > 0 ? 1 : 0;
-  for (let i = n - 1; i >= 0; i--) {
-    const sx = gx - u.face * (22 + i * 18), sy = gy - 8 - i * 6 + Math.round(Math.sin(T / 300 + i + u.y) * 1);
-    drawSpr(sol, sx, sy, 0.75, flip, u.alpha * dim);
-  }
   const flashing = T - u.flashT < 130;
   const bob = B.sel === u ? -Math.round(Math.abs(Math.sin(T / 170)) * 8) : Math.round(Math.sin(T / 400 + u.y) * 1);
   const shakeX = T - u.flashT < 260 ? Math.round(Math.sin(T / 18) * 4) : 0;

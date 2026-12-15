@@ -279,10 +279,11 @@ const GENERALS = {
 for (const id in GENERALS) GENERALS[id].id = id;
 
 /* 이름 없는 부장(성을 채우는 일반 장수) */
+const CAPNAME = { shu: '의병장', wei: '병장', wu: '부장', dong: '교위', yuan: '도위', gong: '백마장', lvbu: '용병장', biao: '형주장', ma: '서량장', meng: '만병장', huang: '황건적' };   // 나라마다 이름이 달라요 (세 글자 이하)
 function makeCaptain(fid, type, n) {
   const col = FACTIONS[fid].color;
   const weapon = { S: 'spear', A: 'bow', C: 'spear', M: 'staff' }[type];
-  return { id: 'cap_' + fid + '_' + n, name: '부장', f: fid, st: [64, 66, 50, 40, 40], type, generic: true,
+  return { id: 'cap_' + fid + '_' + n, name: CAPNAME[fid] || '부장', f: fid, st: [64, 66, 50, 40, 40], type, generic: true,
     skill: ['힘내라 공격', 'strike', 'slash', 1.8],
     look: { hat: 'helm', hatC: '#8a8f99', plume: col, main: col, sub: '#c9d2e0', weapon, horse: '#7a5230', beard: n % 2 ? 'short' : undefined },
     desc: '' };
