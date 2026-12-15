@@ -158,7 +158,7 @@ HORSE_CAP = ['guanyu','lvbu','zhaoyun','machao','liubei','caocao','sunce','gongs
 HORSE = dict(guanyu='a big red horse (the Red Hare)', lvbu='a big red horse (the Red Hare)', zhaoyun='a white horse', liubei='a white horse with a white blaze on its forehead', caocao='a dark brown horse')
 
 TEST = None   # 몇 명만 시험할 때는 ['guanyu'] 처럼 적어요
-REDO = {'liubei', 'zhaoyun', 'machao', 'jiangwei', 'pangtong', 'fazheng', 'caocao', 'yuanshao', 'xunyu', 'chengong', 'caimao', 'huangzu', 'madai'}   # 얼굴을 새로 잡을 장수 (자기 옛 그림을 기준으로 쓰지 않음)
+REDO = {'liubei', 'zhaoyun', 'machao', 'jiangwei', 'pangtong', 'fazheng', 'caocao', 'yuanshao', 'xunyu', 'chengong', 'sunce', 'zhouyu', 'luxun', 'ganning', 'lusu', 'caimao', 'huangzu', 'madai'}   # 얼굴을 새로 잡을 장수 (자기 옛 그림을 기준으로 쓰지 않음)
 
 def style_of(g):
     wk = g['look'].get('weapon', 'none')
@@ -495,12 +495,13 @@ for sid, name, en, desc, who in TROOP:
 order = order + ['troop']
 
 # ── 다시 만들기 목록 (퀄리티 점검 결과, 2026-12-14) ──
+EYES = ("EYES: draw SMALL, narrow, slightly almond-shaped eyes (just short dark pixel lines with a tiny highlight), the SAME small eye size as Guan Yu and Zhang Fei in the reference sheet. NOT big, NOT round, NOT wide-open anime eyes. Keep the face rugged and mature, nose and mouth drawn simply.")
 REDO_LIST = [
  ('liubei', '① 가장 먼저', '관이 얇은 판+구슬줄이라 흐리고 얼굴이 작아 보여요. 색도 칙칙해요.', ''),
  ('chengong', '② 머리가 엄청 커요 (진궁)', '머리가 몸의 절반쯤이라 아이처럼 보여요. 어른 비율로 다시 만들어요.',
-  "The head must be only about ONE THIRD of the total body height (3.5 heads tall, like Guan Yu's sheet), NOT a big round oversized head. A mature, sharp, calm adult strategist about 40 years old with a lean face; keep his current outfit colors, hat and props."),
+  "The head must be only about ONE THIRD of the total body height (3.5 heads tall, like Guan Yu's sheet), NOT a big round oversized head. A mature, sharp, calm adult strategist about 40 years old with a lean face; keep his current outfit colors, hat and props. " + EYES),
  ('xunyu', '②-2 순욱도 머리가 커요', '머리가 키의 절반쯤이라 어린아이처럼 보여요. 어른 비율로 다시 만들어요.',
-  "The head must be only about ONE THIRD of the total body height (3.5 heads tall, like Guan Yu's sheet), NOT a big round child-like head. A mature, calm, neat adult man about 35 years old with a refined face; keep the light blue robe, teal sash and small teal hat ornament."),
+  "The head must be only about ONE THIRD of the total body height (3.5 heads tall, like Guan Yu's sheet), NOT a big round child-like head. A mature, calm, neat adult man about 35 years old with a refined face; keep the light blue robe, teal sash and small teal hat ornament. " + EYES),
  ('pangtong', '③ 옷이 칙칙해요', '보라 옷이 한 덩어리라 밋밋하고, 걷는 3번째 동작의 다리가 회색이에요.',
   "Make the outfit richer: deep purple robe with a lighter lavender collar and a gold-trimmed belt with clear outlines. Legs and shoes are dark brown and look EXACTLY the same in every frame (no gray legs). Keep the clever smirking face, the topknot, the gourd and the wooden staff."),
  ('fazheng', '④ 특징이 약해요', '초록 옷 한 가지뿐이라 눈에 띄지 않아요.',
@@ -510,7 +511,13 @@ REDO_LIST = [
  ('huangzu', '⑥ 황조도 다르게', '채모·문빙과 구분되게 갈색+주황으로.',
   "To look different from Cai Mao and Wen Pin: dark brown leather armor with ORANGE-gold trim, a plain dark iron helmet with a small horn-like crest, a rough scarred face. NOT green or teal. Keep the bow."),
  ('madai', '⑦ 마등·방덕과 비슷해요', '털모자가 마등과 똑같아요. 철투구로 바꿔요.',
-  "Replace the fur hat with an iron helmet with a short black plume; dark green-brown armor; a clean-shaven youthful face. Keep the spear."),
+  "Replace the fur hat with an iron helmet with a short black plume; dark green-brown armor; a clean-shaven youthful face. Keep the spear. " + EYES),
+ ('sunce', '⑧ 눈이 너무 동그래요', '눈을 작고 가늘게, 어른스럽게.', "Keep his current red-and-gold armor, hair and weapon exactly. " + EYES),
+ ('zhouyu', '⑨ 눈이 너무 동그래요', '눈을 작고 가늘게, 어른스럽게.', "Keep his current outfit, hair and instrument/weapon exactly. " + EYES),
+ ('luxun', '⑩ 눈이 너무 동그래요', '눈을 작고 가늘게, 어른스럽게.', "Keep his current outfit, hat and weapon exactly. " + EYES),
+ ('ganning', '⑪ 눈이 너무 동그래요', '눈을 작고 가늘게, 어른스럽게.', "Keep his current outfit, bells/accessories and weapon exactly. " + EYES),
+ ('lusu', '⑫ 눈이 너무 동그래요', '눈을 작고 가늘게, 어른스럽게.', "Keep his current outfit and props exactly. " + EYES),
+ ('troop_S', '⑬ 꼬마 보병도 눈이 동그래요', '눈을 작고 가늘게. (옷은 흰회색 그대로)', "Keep the gray-white tunic, helmet, spear and wooden shield exactly. " + EYES),
 ]
 _by = {r['id']: r for r in rows}
 for gid, title, why, extra in REDO_LIST:
@@ -521,7 +528,7 @@ for gid, title, why, extra in REDO_LIST:
         pr = it['prompt'] + (("\n\nIMPORTANT CHANGES FROM THE OLD VERSION (apply these): " + extra) if extra else '')
         its.append(dict(k=it['k'], label=it['label'], file=it['file'], prompt=pr, done=False, ref=it.get('ref', '')))
     rows.append(dict(id='redo_' + gid, name=src['name'] + '  ' + title, en=src['en'], f='redo', type='다시 만들기', desc=why, items=its,
-                     note='만드는 순서: 걷는 그림표 → 마음에 들면 그 그림을 첨부해서 말 탄 그림표 (말 탄 그림표가 있는 장수만) · 기준 그림은 guanyu_sheet.png (그림체만 참고)', horse=False, ingame=False))
+                     note='만드는 순서: 걷는 그림표 → 마음에 들면 그 그림을 첨부해서 말 탄 그림표 (말 탄 그림표가 있는 장수만) · 눈이 작고 가늘게 나왔는지 꼭 확인 · 기준 그림은 guanyu_sheet.png (그림체만 참고)', horse=False, ingame=False))
 order = ['redo'] + order
 rows.sort(key=lambda r: order.index(r['f']))
 order = [f for f in order if any(r['f'] == f for r in rows)]
